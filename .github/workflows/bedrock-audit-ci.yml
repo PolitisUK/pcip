@@ -5,6 +5,7 @@ on:
       - '.github/workflows/bedrock-*audit*.yml'
       - 'scripts/audit_bedrock_aws.py'
       - 'checks/bedrock_audit_checks.py'
+      - 'checks/fixtures/configure-aws-credentials-inputs.json'
       - 'requirements-bedrock-audit.lock'
       - 'docs/bedrock/github-audit-*.json'
       - 'docs/bedrock/GITHUB_AUDIT_SETUP.md'
