@@ -1,0 +1,28 @@
+name: Temporary GitHub OIDC claims diagnostic
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bedrock-oidc-diagnostic-once
+  cancel-in-progress: false
+jobs:
+  claims:
+    if: >-
+      github.repository == 'PolitisUK/pcip' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: bedrock-audit
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Inspect only allowlisted OIDC claims locally
+        run: python -B -m scripts.diagnose_github_oidc

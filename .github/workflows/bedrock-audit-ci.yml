@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - '.github/workflows/bedrock-*audit*.yml'
+      - '.github/workflows/bedrock-oidc-diagnostic.yml'
+      - 'scripts/diagnose_github_oidc.py'
+      - 'checks/bedrock_oidc_checks.py'
+      - 'docs/bedrock/OIDC_DIAGNOSTIC.md'
       - 'scripts/audit_bedrock_aws.py'
       - 'checks/bedrock_audit_checks.py'
       - 'checks/fixtures/configure-aws-credentials-inputs.json'
@@ -23,7 +27,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-bedrock-audit.lock pytest==9.1.1 ruff==0.16.0 bandit==1.9.4 pip-audit==2.10.1
       - run: pip check
-      - run: python -m pytest -q checks/bedrock_audit_checks.py
-      - run: ruff check scripts/audit_bedrock_aws.py checks/bedrock_audit_checks.py --select F
-      - run: bandit -q scripts/audit_bedrock_aws.py --severity-level medium --confidence-level medium
+      - run: python -m pytest -q checks/bedrock_audit_checks.py checks/bedrock_oidc_checks.py
+      - run: ruff check scripts/audit_bedrock_aws.py scripts/diagnose_github_oidc.py checks/bedrock_audit_checks.py checks/bedrock_oidc_checks.py --select F
+      - run: bandit -q scripts/audit_bedrock_aws.py scripts/diagnose_github_oidc.py --severity-level medium --confidence-level medium
       - run: pip-audit -r requirements-bedrock-audit.lock
