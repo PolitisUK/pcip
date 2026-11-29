@@ -1,0 +1,28 @@
+name: Bedrock audit offline checks
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/bedrock-*audit*.yml'
+      - 'scripts/audit_bedrock_aws.py'
+      - 'checks/bedrock_audit_checks.py'
+      - 'requirements-bedrock-audit.lock'
+      - 'docs/bedrock/github-audit-*.json'
+      - 'docs/bedrock/GITHUB_AUDIT_SETUP.md'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-bedrock-audit.lock pytest==9.1.1 ruff==0.16.0 bandit==1.9.4 pip-audit==2.10.1
+      - run: pip check
+      - run: python -m pytest -q checks/bedrock_audit_checks.py
+      - run: ruff check scripts/audit_bedrock_aws.py checks/bedrock_audit_checks.py --select F
+      - run: bandit -q scripts/audit_bedrock_aws.py --severity-level medium --confidence-level medium
+      - run: pip-audit -r requirements-bedrock-audit.lock
