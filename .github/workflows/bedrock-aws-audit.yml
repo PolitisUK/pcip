@@ -23,11 +23,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-bedrock-audit.lock
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
-          role-to-assume: arn:aws:iam::989524731482:role/citizen-centric-github-bedrock-audit
+          role-to-assume: arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly
           aws-region: eu-west-2
-          allowed-account-ids: '989524731482'
+          audience: sts.amazonaws.com
+          disable-retry: true
           role-duration-seconds: 900
           unset-current-credentials: true
           inline-session-policy: >-

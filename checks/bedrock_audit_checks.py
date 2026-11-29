@@ -1,10 +1,11 @@
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from botocore.exceptions import ClientError
-from scripts.audit_bedrock_aws import ACCOUNT, MODEL, audit
+from scripts.audit_bedrock_aws import ACCOUNT, MODEL, ROLE, audit
 
 
 def clients(account=ACCOUNT, destinations=None, retention="none", logging=False, missing_role=False):
@@ -35,8 +36,9 @@ def clients(account=ACCOUNT, destinations=None, retention="none", logging=False,
     return factory, calls
 
 
-def test_wrong_account_stops_before_metadata():
-    factory, calls = clients(account="111111111111")
+@pytest.mark.parametrize("account", ["111111111111", None])
+def test_wrong_account_stops_before_metadata(account):
+    factory, calls = clients(account=account)
     assert audit(factory)["status"] == "blocked_wrong_or_unverified_account"
     assert len(calls) == 1
 
@@ -77,3 +79,63 @@ def test_proposed_role_denies_all_nonmetadata_actions():
     workflow = Path(".github/workflows/bedrock-aws-audit.yml").read_text()
     assert "workflow_dispatch:" in workflow and "pull_request:" not in workflow
     assert "github.ref == 'refs/heads/main'" in workflow
+
+
+def credentials_step():
+    workflow = Path(".github/workflows/bedrock-aws-audit.yml").read_text()
+    match = re.search(r"^      - uses: aws-actions/configure-aws-credentials@([^\s]+).*\n"
+                      r"(?P<body>(?:^        .*\n|^          .*\n|^            .*\n)+)",
+                      workflow, re.MULTILINE)
+    assert match, "Expected a pinned AWS credentials step"
+    inputs = dict(re.findall(r"^          ([a-z][a-z0-9-]+): (.+)$",
+                             match["body"], re.MULTILINE))
+    return match[1], inputs, match["body"]
+
+
+def test_credentials_inputs_match_pinned_action_contract():
+    # Input names were extracted from this immutable upstream action.yml, not
+    # inferred from the workflow. Update the snapshot when reviewing a new SHA.
+    contract = json.loads(Path("checks/fixtures/configure-aws-credentials-inputs.json").read_text())
+    revision, inputs, _ = credentials_step()
+    assert revision == contract["revision"]
+    assert inputs.keys() <= set(contract["inputs"])
+    assert "allowed-account-ids" not in inputs
+    assert inputs["audience"] == "sts.amazonaws.com"
+    assert inputs["disable-retry"] == "true"
+    assert inputs["unset-current-credentials"] == "true"
+    assert inputs["role-duration-seconds"] == "900"
+
+
+def test_exact_existing_audit_role_is_distinct_from_runtime_role():
+    _, inputs, _ = credentials_step()
+    audit_arn = "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly"
+    assert inputs["role-to-assume"] == audit_arn
+    assert ROLE == "citizen-centric-bedrock-staging"
+    policy = json.loads(Path("docs/bedrock/github-audit-permissions.proposed.json").read_text())
+    role_read = next(s for s in policy["Statement"] if "iam:GetRole" in s.get("Action", []))
+    assert role_read["Resource"] == f"arn:aws:iam::{ACCOUNT}:role/{ROLE}"
+    assert role_read["Resource"] != audit_arn
+    guide = Path("docs/bedrock/GITHUB_AUDIT_SETUP.md").read_text()
+    assert audit_arn in guide
+    assert "citizen-centric-github-bedrock-audit" not in guide
+
+
+def test_manual_environment_gate_and_metadata_session_scope_are_preserved():
+    workflow = Path(".github/workflows/bedrock-aws-audit.yml").read_text()
+    assert re.search(r"^on:\n  workflow_dispatch:\npermissions:", workflow, re.MULTILINE)
+    assert "github.repository == 'PolitisUK/pcip' && github.ref == 'refs/heads/main'" in workflow
+    assert "    environment: bedrock-audit\n" in workflow
+    assert "      id-token: write\n" in workflow
+    _, _, body = credentials_step()
+    session = json.loads(re.search(r"^            (\{.+\})$", body, re.MULTILINE)[1])
+    policy = json.loads(Path("docs/bedrock/github-audit-permissions.proposed.json").read_text())
+    assert session["Statement"][0]["Effect"] == "Allow"
+    assert set(session["Statement"][0]["Action"]) == set(policy["Statement"][0]["NotAction"])
+    trust = json.loads(Path("docs/bedrock/github-audit-trust.proposed.json").read_text())
+    statement = trust["Statement"][0]
+    assert statement["Action"] == "sts:AssumeRoleWithWebIdentity"
+    assert statement["Principal"]["Federated"] == f"arn:aws:iam::{ACCOUNT}:oidc-provider/token.actions.githubusercontent.com"
+    assert statement["Condition"]["StringEquals"] == {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": "repo:PolitisUK/pcip:environment:bedrock-audit",
+    }
