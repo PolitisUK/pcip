@@ -1036,3 +1036,41 @@ class StudyAccess(Base):
     permission: Mapped[str] = mapped_column(String(20), default="view")
     created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ResearchAIBudget(Base):
+    """Explicit monthly opt-in; absence or disablement denies external inference."""
+    __tablename__ = "research_ai_budgets"
+    __table_args__ = (
+        CheckConstraint("limit_microusd >= 0 AND spent_microusd >= 0 AND reserved_microusd >= 0", name="ck_ai_budget_nonnegative"),
+        CheckConstraint("active_requests >= 0 AND max_concurrent >= 1 AND max_concurrent <= 10", name="ck_ai_budget_concurrency"),
+    )
+    key: Mapped[str] = mapped_column(String(100), primary_key=True)
+    organisation_id: Mapped[int] = mapped_column(ForeignKey("organisations.id"), index=True)
+    study_id: Mapped[int | None] = mapped_column(ForeignKey("studies.id"), nullable=True)
+    month: Mapped[str] = mapped_column(String(7))
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    limit_microusd: Mapped[int] = mapped_column(Integer, default=0)
+    spent_microusd: Mapped[int] = mapped_column(Integer, default=0)
+    reserved_microusd: Mapped[int] = mapped_column(Integer, default=0)
+    active_requests: Mapped[int] = mapped_column(Integer, default=0)
+    max_concurrent: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class ResearchAIUsage(Base):
+    """Operational metadata only. No question, source text, output or participant ID."""
+    __tablename__ = "research_ai_usage"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    organisation_id: Mapped[int] = mapped_column(ForeignKey("organisations.id"), index=True)
+    study_id: Mapped[int] = mapped_column(ForeignKey("studies.id"), index=True)
+    month: Mapped[str] = mapped_column(String(7))
+    model_id: Mapped[str] = mapped_column(String(256))
+    region: Mapped[str] = mapped_column(String(30))
+    reserved_microusd: Mapped[int] = mapped_column(Integer)
+    charged_microusd: Mapped[int] = mapped_column(Integer, default=0)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(30), default="reserved")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

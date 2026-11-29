@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}AI usage and monthly limits{% endblock %}
+{% block content %}
+<h1>AI usage and monthly limits</h1>
+<p>Month: {{ month }} (UTC). External AI requires both an enabled organisation allowance and an enabled study allowance. New months require a new allowance. Disabling either stops new requests; it does not cancel a request already sent.</p>
+<p>These limits cover estimated inference charges in USD. Taxes and other cloud services are separate. Failed or interrupted requests can retain a conservative charge or reservation until reviewed.</p>
+<form method="post" class="stack">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Allowance for <select name="study_id"><option value="0">This organisation</option>{% for s in studies %}<option value="{{ s.id }}">{{ s.title }}</option>{% endfor %}</select></label>
+<label>Monthly limit (USD)<input name="monthly_usd" type="number" min="0" max="1000" step="0.01" required></label>
+<label>Maximum simultaneous requests<input name="max_concurrent" type="number" min="1" max="10" value="1" required></label>
+<label><input name="enabled" type="checkbox" value="true"> Enable new AI requests within this allowance</label>
+<button>Save allowance</button>
+</form>
+<h2>Current allowances</h2>
+<table><thead><tr><th>Scope</th><th>Enabled</th><th>Limit USD</th><th>Spent USD</th><th>Reserved USD</th><th>In progress</th><th>Alert</th></tr></thead><tbody>
+{% for b in budgets %}<tr><td>{{ 'Study ' ~ b.study_id if b.study_id else 'Organisation' }}</td><td>{{ b.enabled }}</td><td>{{ '%.6f'|format(b.limit_microusd / 1000000) }}</td><td>{{ '%.6f'|format(b.spent_microusd / 1000000) }}</td><td>{{ '%.6f'|format(b.reserved_microusd / 1000000) }}</td><td>{{ b.active_requests }}</td><td>{% if b.limit_microusd and (b.spent_microusd + b.reserved_microusd) * 100 >= b.limit_microusd * 80 %}At least 80% used or reserved{% else %}Within allowance{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<h2>Latest 100 invocations</h2>
+<table><thead><tr><th>Time</th><th>Study</th><th>Model</th><th>Status</th><th>Input/output tokens</th><th>Attempts</th><th>Estimated charge USD</th></tr></thead><tbody>{% for u in usage %}<tr><td>{{ u.created_at }}</td><td>{{ u.study_id }}</td><td>{{ u.model_id }}</td><td>{{ u.status }}</td><td>{{ u.input_tokens }} / {{ u.output_tokens }}</td><td>{{ u.attempts }}</td><td>{{ '%.6f'|format(u.charged_microusd / 1000000) }}</td></tr>{% endfor %}</tbody></table>
+<p>“Completed” records a provider invocation, not researcher approval of its interpretation. This page stores no question, answer or participant content. Review stale reservations against in-flight requests and billing before any manual reconciliation.</p>
+{% endblock %}

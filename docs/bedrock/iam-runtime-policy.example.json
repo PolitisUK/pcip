@@ -1,0 +1,66 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyApprovedInference",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:CountTokens"
+      ],
+      "Resource": [
+        "REPLACE_EXACT_SYSTEM_PROFILE_ARN",
+        "REPLACE_EACH_APPROVED_FOUNDATION_MODEL_ARN"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": [
+            "eu-west-2",
+            "REPLACE_EACH_APPROVED_EU_REGION"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadApprovedModelRouting",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:GetInferenceProfile",
+        "bedrock:GetFoundationModel"
+      ],
+      "Resource": [
+        "REPLACE_EXACT_SYSTEM_PROFILE_ARN",
+        "REPLACE_EACH_APPROVED_FOUNDATION_MODEL_ARN"
+      ]
+    },
+    {
+      "Sid": "ReadPrivacyMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:GetAccountDataRetention",
+        "bedrock:GetModelInvocationLoggingConfiguration"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": [
+            "eu-west-2",
+            "REPLACE_EACH_APPROVED_EU_REGION"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "NoProviderConfigurationChanges",
+      "Effect": "Deny",
+      "Action": [
+        "bedrock:Put*",
+        "bedrock:Create*",
+        "bedrock:Update*",
+        "bedrock:Delete*",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "service": "AmazonBedrockFoundationModels",
+    "sku": "CH7Y686BV8D7WX7K",
+    "region": "eu-west-2",
+    "model": "Claude Sonnet 4.6",
+    "usage_type": "EUW2-MP:EUW2_OutputTokenCount-Units",
+    "dimension": {
+      "rateCode": "CH7Y686BV8D7WX7K.4799GE89SK.6YS6EN2CT7",
+      "description": "AWS Marketplace software usage|eu-west-2|Million Response Tokens Regional CRIS",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "unit": "1M tokens",
+      "pricePerUnit": {
+        "USD": "16.5000000000"
+      },
+      "appliesTo": []
+    },
+    "publication_date": "2026-11-23T09:58:41Z",
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/eu-west-2/index.json",
+    "source_sha256": "16acd5f76893642649d170fbf8f21f66e44907b7a5adde1e5db08c007ebeb7d5"
+  },
+  {
+    "service": "AmazonBedrockFoundationModels",
+    "sku": "YTG2XE98HMMRE44C",
+    "region": "eu-west-2",
+    "model": "Claude Sonnet 5.5",
+    "usage_type": "EUW2-MP:EUW2_output_tokens_standard-Units",
+    "dimension": {
+      "rateCode": "YTG2XE98HMMRE44C.4799GE89SK.6YS6EN2CT7",
+      "description": "AWS Marketplace software usage|eu-west-2|Output Tokens - Standard",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "unit": "1M tokens",
+      "pricePerUnit": {
+        "USD": "11.0000000000"
+      },
+      "appliesTo": []
+    },
+    "publication_date": "2026-11-23T09:58:41Z",
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/eu-west-2/index.json",
+    "source_sha256": "16acd5f76893642649d170fbf8f21f66e44907b7a5adde1e5db08c007ebeb7d5"
+  },
+  {
+    "service": "AmazonBedrockFoundationModels",
+    "sku": "ZMG85E5S2RJPKJCH",
+    "region": "eu-west-2",
+    "model": "Claude Sonnet 4.6",
+    "usage_type": "EUW2-MP:EUW2_InputTokenCount-Units",
+    "dimension": {
+      "rateCode": "ZMG85E5S2RJPKJCH.4799GE89SK.6YS6EN2CT7",
+      "description": "AWS Marketplace software usage|eu-west-2|Million Input Tokens Regional CRIS",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "unit": "1M tokens",
+      "pricePerUnit": {
+        "USD": "3.3000000000"
+      },
+      "appliesTo": []
+    },
+    "publication_date": "2026-11-23T09:58:41Z",
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/eu-west-2/index.json",
+    "source_sha256": "16acd5f76893642649d170fbf8f21f66e44907b7a5adde1e5db08c007ebeb7d5"
+  },
+  {
+    "service": "AmazonBedrockFoundationModels",
+    "sku": "SCHU4JQAE24U3UU8",
+    "region": "eu-west-2",
+    "model": "Claude Sonnet 5.5",
+    "usage_type": "EUW2-MP:EUW2_input_tokens_standard-Units",
+    "dimension": {
+      "rateCode": "SCHU4JQAE24U3UU8.4799GE89SK.6YS6EN2CT7",
+      "description": "AWS Marketplace software usage|eu-west-2|Input Tokens - Standard",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "unit": "1M tokens",
+      "pricePerUnit": {
+        "USD": "2.2000000000"
+      },
+      "appliesTo": []
+    },
+    "publication_date": "2026-11-23T09:58:41Z",
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/eu-west-2/index.json",
+    "source_sha256": "16acd5f76893642649d170fbf8f21f66e44907b7a5adde1e5db08c007ebeb7d5"
+  },
+  {
+    "service": "AmazonBedrock",
+    "sku": "76NFU8EY675Z8W6S",
+    "region": "eu-west-2",
+    "model": "Nova Pro",
+    "usage_type": "EUW2-NovaPro-output-tokens",
+    "dimension": {
+      "rateCode": "76NFU8EY675Z8W6S.JRTCKXETXF.6YS6EN2CT7",
+      "description": "$0.00452 per 1K tokens for EUW2-NovaPro-output-tokens in EU (London)",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "unit": "1K tokens",
+      "pricePerUnit": {
+        "USD": "0.0045200000"
+      },
+      "appliesTo": []
+    },
+    "publication_date": "2026-11-29T01:48:22Z",
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/eu-west-2/index.json",
+    "source_sha256": "d779b2f5bc84e887c74e082a4e62fd58538d8d122f40996b39dfc059a8422eab"
+  },
+  {
+    "service": "AmazonBedrock",
+    "sku": "EHED2B768K5MXKTH",
+    "region": "eu-west-2",
+    "model": "Nova Lite",
+    "usage_type": "EUW2-NovaLite-output-tokens",
+    "dimension": {
+      "rateCode": "EHED2B768K5MXKTH.JRTCKXETXF.6YS6EN2CT7",
+      "description": "$0.000336 per 1K tokens for EUW2-NovaLite-output-tokens in EU (London)",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "unit": "1K tokens",
+      "pricePerUnit": {
+        "USD": "0.0003360000"
+      },
+      "appliesTo": []
+    },
+    "publication_date": "2026-11-29T01:48:22Z",
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/eu-west-2/index.json",
+    "source_sha256": "d779b2f5bc84e887c74e082a4e62fd58538d8d122f40996b39dfc059a8422eab"
+  },
+  {
+    "service": "AmazonBedrock",
+    "sku": "4CPYTPT92NT3NMZ3",
+    "region": "eu-west-2",
+    "model": "Nova Lite",
+    "usage_type": "EUW2-NovaLite-input-tokens",
+    "dimension": {
+      "rateCode": "4CPYTPT92NT3NMZ3.JRTCKXETXF.6YS6EN2CT7",
+      "description": "$0.000084 per 1K tokens for EUW2-NovaLite-input-tokens in EU (London)",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "unit": "1K tokens",
+      "pricePerUnit": {
+        "USD": "0.0000840000"
+      },
+      "appliesTo": []
+    },
+    "publication_date": "2026-11-29T01:48:22Z",
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/eu-west-2/index.json",
+    "source_sha256": "d779b2f5bc84e887c74e082a4e62fd58538d8d122f40996b39dfc059a8422eab"
+  },
+  {
+    "service": "AmazonBedrock",
+    "sku": "HJSC646XWXFZFK44",
+    "region": "eu-west-2",
+    "model": "Nova Pro",
+    "usage_type": "EUW2-NovaPro-input-tokens",
+    "dimension": {
+      "rateCode": "HJSC646XWXFZFK44.JRTCKXETXF.6YS6EN2CT7",
+      "description": "$0.00113 per 1K tokens for EUW2-NovaPro-input-tokens in EU (London)",
+      "beginRange": "0",
+      "endRange": "Inf",
+      "unit": "1K tokens",
+      "pricePerUnit": {
+        "USD": "0.0011300000"
+      },
+      "appliesTo": []
+    },
+    "publication_date": "2026-11-29T01:48:22Z",
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/eu-west-2/index.json",
+    "source_sha256": "d779b2f5bc84e887c74e082a4e62fd58538d8d122f40996b39dfc059a8422eab"
+  }
+]

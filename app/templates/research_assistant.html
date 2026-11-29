@@ -6,8 +6,9 @@
 {% set workspace_section = 'ask_ai' %}{% include "_workspace_nav.html" %}
 
 <section class="card card--data section" aria-labelledby="assistant-scope-title">
-  <div class="section-head"><div><h2 id="assistant-scope-title">Research scope</h2><p class="muted">Choose one study explicitly. The assistant cannot search another study or organisation.</p></div><span class="badge {{ 'accepted' if provider_available else 'awaiting_researcher_review' }}">{{ 'Provider ready' if provider_available else 'Provider unavailable' }}</span></div>
+  <div class="section-head"><div><h2 id="assistant-scope-title">Research scope</h2><p class="muted">Choose one study explicitly. The assistant cannot search another study or organisation.</p></div><span class="badge {{ 'accepted' if provider_available else 'awaiting_researcher_review' }}">{{ 'Provider configured' if provider_available else 'Provider unavailable' }}</span></div>
   <p>{{ provider_message }}</p>
+  {% if user.role in ['owner', 'admin'] %}<p><a href="/research-ai-usage">AI usage and monthly limits</a></p>{% endif %}
   <form method="post" action="/projects/{{ project.id }}/workspace/ask-ai" class="stack" id="research-assistant-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label>Study
@@ -23,7 +24,7 @@
       <textarea name="question" maxlength="2000" required aria-describedby="assistant-question-help">{{ question }}</textarea>
     </label>
     <small id="assistant-question-help" class="muted">Ask for evidence, contrasts, or material to revisit. AI output is provisional and cannot make final analytical decisions.</small>
-    <label class="control-row"><input type="checkbox" name="include_researcher_analysis" value="true" {% if include_researcher_analysis %}checked{% endif %}><span>Include researcher-authored codes, coded passages, themes, memos, findings and relationships</span></label>
+    {% if not external_source_only %}<label class="control-row"><input type="checkbox" name="include_researcher_analysis" value="true" {% if include_researcher_analysis %}checked{% endif %}><span>Include researcher-authored codes, coded passages, themes, memos, findings and relationships</span></label>{% else %}<p class="muted">This provider uses participant entries covered by the study’s current AI information.</p>{% endif %}
     <button id="research-assistant-submit" {% if not provider_available %}disabled aria-disabled="true"{% endif %}>Ask within this scope</button>
     <p class="muted" role="status" id="research-assistant-progress" hidden>Retrieving authorised sources and preparing a grounded response…</p>
   </form>
@@ -43,7 +44,7 @@
 {% if answer %}
 <section class="card card--data section" aria-labelledby="assistant-answer-title">
   <div class="section-head"><div><h2 id="assistant-answer-title">Provisional AI response</h2><p class="muted">Researcher review required · {{ answer.provider }} · {{ answer.model }}</p></div><span class="badge awaiting_researcher_review">AI-generated</span></div>
-  <p>{{ answer.answer }}</p>
+  {% for text, source_ids in answer.claims %}<p>{{ text }} [{{ source_ids|join(', ') }}]</p>{% endfor %}
   <p><strong>Sources used:</strong> {{ cited_sources|length }}{% if cited_case_count %} across {{ cited_case_count }} participant/case reference{{ '' if cited_case_count == 1 else 's' }}{% endif %}.</p>
   <h3>Limitations</h3>
   <ul>{% for item in answer.limitations %}<li>{{ item }}</li>{% else %}<li>No provider limitations were returned; treat this response as provisional.</li>{% endfor %}</ul>

@@ -59,6 +59,7 @@ jobs:
           tests/test_postgres_governance_metadata.py
           tests/test_postgres_analysis_membership_scope.py
           tests/test_postgres_participant_deletion.py
+          tests/test_postgres_bedrock_budgets.py
 
   security:
     runs-on: ubuntu-latest
