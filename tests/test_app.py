@@ -13073,3 +13073,39 @@ def test_study_participant_consent_display_uses_current_enrolment_not_historical
         other_study = client.get(f'/studies/{second_study_id}')
         assert 'Awaiting study consent' in other_study.text
         assert 'Consented for this study' not in other_study.text
+
+
+def test_research_ai_budget_controls_are_owner_scoped_csrf_protected_and_off_by_default():
+    from app.models import ResearchAIBudget
+    with client:
+        client.cookies.clear(); auth()
+        assert client.get('/research-ai-usage').status_code == 200
+        assert client.post('/research-ai-usage',data={'study_id':0,'monthly_usd':'5.00'}).status_code == 422
+        assert client.post('/research-ai-usage',data={'csrf_token':'wrong','study_id':0,'monthly_usd':'5.00'}).status_code == 403
+        assert post_with_csrf('/research-ai-usage',data={'study_id':0,'monthly_usd':'5.00'},follow_redirects=False).status_code == 303
+        with SessionLocal() as db:
+            row=db.scalar(select(ResearchAIBudget).where(ResearchAIBudget.study_id.is_(None)))
+            assert row.limit_microusd == 5_000_000 and not row.enabled
+        assert post_with_csrf('/research-ai-usage',data={'study_id':999999,'monthly_usd':'5.00'}).status_code == 404
+        for value in ('NaN','-1','1001','1.001'):
+            assert post_with_csrf('/research-ai-usage',data={'study_id':0,'monthly_usd':value}).status_code == 422
+
+
+def test_bedrock_http_request_requires_completed_ai_governance(monkeypatch):
+    from unittest.mock import Mock
+    import app.main as application
+    from tests.test_research_assistant import methodology_configuration
+    from app.research_assistant import methodology_decision
+    provider=Mock();provider.name='bedrock';provider.model='fictional-test'
+    monkeypatch.setattr(application,'provider_from_settings',lambda _:provider)
+    monkeypatch.setattr(application,'methodology_decision',lambda *_:methodology_decision(methodology_configuration(),'retrieval','bus'))
+    with client:
+        client.cookies.clear();auth()
+        with SessionLocal() as db:
+            from app.models import Study, StudyGovernance
+            study=db.scalar(select(Study).order_by(Study.id));study_id,project_id=study.id,study.project_id
+            g=db.scalar(select(StudyGovernance).where(StudyGovernance.study_id==study_id))
+            if g:g.ai_features_disclosed=False;db.commit()
+        result=post_with_csrf(f'/projects/{project_id}/workspace/ask-ai',data={'study_id':study_id,'question':'Fictional bus question','task':'retrieval'})
+        assert result.status_code==200 and 'completed governance and approved AI disclosure' in result.text
+        provider.with_scope.assert_not_called();provider.answer.assert_not_called()

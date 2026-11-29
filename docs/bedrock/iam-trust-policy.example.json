@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::REPLACE_ACCOUNT_ID:oidc-provider/sts.windows.net/REPLACE_TENANT_ID/"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "sts.windows.net/REPLACE_TENANT_ID/:aud": "api://REPLACE_AUDIENCE_APP_ID",
+          "sts.windows.net/REPLACE_TENANT_ID/:sub": "REPLACE_EXACT_WORKLOAD_SUBJECT"
+        }
+      }
+    }
+  ]
+}

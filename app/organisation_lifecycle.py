@@ -21,6 +21,8 @@ from .models import (
     Project,
     ResearchAnalysisSuggestion,
     ResearchCode,
+    ResearchAIBudget,
+    ResearchAIUsage,
     ResearchFinding,
     ResearchTheme,
     ResearchThemeCode,
@@ -83,6 +85,8 @@ MEANINGFUL_ORGANISATION_MODELS = (
     (ResearchTheme, "research themes"),
     (ResearchThemeCode, "research theme-code links"),
     (ResearchCode, "research codes"),
+    (ResearchAIBudget, "AI spending controls"),
+    (ResearchAIUsage, "AI usage records"),
     (ResearchFinding, "research findings"),
     (AnalysisTarget, "analysis targets"),
     (CodeApplication, "code applications"),
@@ -117,7 +121,7 @@ def assess_organisation_deletion(
     for model, label in MEANINGFUL_ORGANISATION_MODELS:
         count = int(
             db.scalar(
-                select(func.count(model.id)).where(
+                select(func.count()).select_from(model).where(
                     model.organisation_id == organisation_id
                 )
             )

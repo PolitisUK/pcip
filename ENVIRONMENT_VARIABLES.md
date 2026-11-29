@@ -129,3 +129,16 @@ are enabled and every provider setting is valid.
 - `KEY_VAULT_SECRET_AZURE_OPENAI_API_KEY`
 
 When `KEY_VAULT_URL` is configured, runtime attempts to load secrets for any of the above secret-backed values that are not already provided through direct environment variables.
+
+## Additional Bedrock provider (disabled by default)
+
+See `docs/bedrock/IMPLEMENTATION.md` for the complete manifest, identity, limits, consent/governance and activation requirements.
+
+- `RESEARCH_AI_PROVIDER=azure_openai` preserves the existing default; `bedrock` selects the new adapter only.
+- `BEDROCK_ENABLED=false` is an additional outbound kill switch.
+- `BEDROCK_ACCOUNT_ID`, `BEDROCK_ROLE_ARN`, `BEDROCK_ENTRA_TENANT_ID`, `BEDROCK_ENTRA_SUBJECT`, `BEDROCK_ENTRA_AUDIENCE`; optional user-assigned `BEDROCK_MANAGED_IDENTITY_CLIENT_ID`.
+- `BEDROCK_REGION=eu-west-2`; `BEDROCK_MODEL_ID` has no default.
+- `BEDROCK_POLICY_JSON={}` denies inference until an approved, expiring model/destination/rate manifest is supplied.
+- `BEDROCK_MAX_INPUT_TOKENS=12000`, `BEDROCK_MAX_OUTPUT_TOKENS=1200`, `BEDROCK_MAX_ATTEMPTS=2`.
+
+No permanent AWS credential or Key Vault fallback is supported. Both organisation and study monthly allowances must be explicitly enabled through the existing authenticated app. Existing master/study gates still apply. No production configuration is changed by these defaults.

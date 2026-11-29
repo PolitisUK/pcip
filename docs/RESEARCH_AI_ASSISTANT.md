@@ -1,5 +1,7 @@
 # Research AI Assistant security and methodology design
 
+The additional, disabled-by-default Bedrock adapter and implemented privacy/citation hardening are documented in [the Bedrock implementation guide](bedrock/IMPLEMENTATION.md). The historical Azure-only description below is not evidence that any production provider is enabled.
+
 ## Scope and release posture
 
 The researcher-facing **Ask AI** page is part of the web Analysis Workbench. It is not a participant or mobile feature. Version 1 is stateless: it creates no conversation table, vector index, embedding, saved answer, code, theme, memo, finding, or participant-data copy.

@@ -106,6 +106,21 @@ class Settings(BaseSettings):
     methodology_library_version: str = "1.0.0"
     ai_retrieval_provider: str = "controlled_methodology_library"
     ai_processing_region: str = "UK/EU only (configured provider region required)"
+    research_ai_provider: str = "azure_openai"
+    bedrock_enabled: bool = False
+    bedrock_region: str = "eu-west-2"
+    bedrock_model_id: str = ""
+    # Reviewed JSON manifest: exact model/profile, destinations, rates and approval expiry.
+    bedrock_policy_json: str = "{}"
+    bedrock_role_arn: str = ""
+    bedrock_account_id: str = ""
+    bedrock_entra_tenant_id: str = ""
+    bedrock_entra_audience: str = ""
+    bedrock_entra_subject: str = ""
+    bedrock_managed_identity_client_id: str | None = None
+    bedrock_max_input_tokens: int = 12000
+    bedrock_max_output_tokens: int = 1200
+    bedrock_max_attempts: int = 2
     azure_openai_endpoint: str | None = None
     azure_openai_api_key: str | None = None
     azure_openai_deployment: str = "qual-coder"

@@ -138,6 +138,7 @@ from .study_governance import (
     SPECIAL_CATEGORY_STATES,
     study_document_references,
     study_launch_readiness,
+    enabled_features,
 )
 from .study_consent import (
     bind_invitation_to_current_bundle,
@@ -3976,7 +3977,7 @@ def _research_assistant_page(
     try:
         provider_from_settings(settings)
         provider_available = True
-        provider_message = "Approved server-side provider is available."
+        provider_message = "The server-side provider configuration is valid. Request-time safeguards still apply."
     except AssistantUnavailable as exc:
         provider_available = False
         provider_message = str(exc)
@@ -3990,6 +3991,7 @@ def _research_assistant_page(
         answer=answer, error=error,
         provider_available=provider_available, provider_message=provider_message,
         assistant_tasks=RESEARCH_ASSISTANT_TASKS, suggested_prompts=SUGGESTED_PROMPTS,
+        external_source_only=settings.research_ai_provider == "bedrock",
     )
 
 
@@ -4042,11 +4044,41 @@ def ask_research_assistant(
         provider = provider_from_settings(settings)
         provider_name = provider.name
         provider_model = provider.model
+        is_bedrock = provider.name == "bedrock"
+        consent_bundle_id = None
+        if is_bedrock:
+            require_study_permission(db, u, selected_study, edit=True)
+            governance = governance_for_study(db, selected_study)
+            if (not study_launch_readiness(governance).can_launch or not governance.ai_features_disclosed
+                or "ai_research_support" not in enabled_features(governance)):
+                raise AssistantUnavailable("This study needs completed governance and approved AI disclosure before external processing.")
+            consent_bundle_id = governance.current_consent_bundle_id
+            if include_researcher_analysis:
+                raise AssistantUnavailable("For external AI, uncheck researcher-authored analysis. Source entries are supported; unlinked analysis needs a separate restriction review.")
+            provider.with_scope(u.organisation_id, selected_study.id)
         sources = retrieve_study_sources(
             db, organisation_id=u.organisation_id, project_id=project_row.id,
             study_id=selected_study.id, question=question,
             include_researcher_analysis=include_researcher_analysis,
+            exclude_restricted=is_bedrock,
+            required_consent_bundle_id=consent_bundle_id,
         )
+        if is_bedrock:
+            selected_source_ids = {source.citation_id for source in sources}
+            def recheck_external_sources():
+                db.expire_all()
+                current_governance = governance_for_study(db, selected_study)
+                if (not study_launch_readiness(current_governance).can_launch
+                    or not current_governance.ai_features_disclosed
+                    or "ai_research_support" not in enabled_features(current_governance)):
+                    raise AssistantUnavailable("Study governance changed before external processing.")
+                current = retrieve_study_sources(db, organisation_id=u.organisation_id,
+                    project_id=project_row.id, study_id=selected_study.id, question=question,
+                    include_researcher_analysis=False, exclude_restricted=True,
+                    required_consent_bundle_id=current_governance.current_consent_bundle_id)
+                if not selected_source_ids.issubset({source.citation_id for source in current}):
+                    raise AssistantUnavailable("Source access changed before external processing. Please review the study scope.")
+            provider.guard = recheck_external_sources
         answer = run_assistant(
             provider=provider, question=question, task=task,
             sources=sources, decision=decision,
@@ -8564,3 +8596,7 @@ def audit_page(request:Request,page:int=1,u=Depends(roles("owner","admin")),db:S
 @app.get("/outbox",response_class=HTMLResponse)
 def outbox(request:Request,page:int=1,u=Depends(roles("owner","admin")),db:Session=Depends(get_db)):
     rows,total,pages=paginate(select(OutboxEmail).where(OutboxEmail.organisation_id==u.organisation_id).order_by(OutboxEmail.created_at.desc()),db,page,50); return render(request,"outbox.html",user=u,rows=rows,smtp_enabled=bool(settings.smtp_host),page=page,pages=pages,total=total)
+
+
+from .ai_usage_routes import register_ai_usage_routes
+register_ai_usage_routes(app, roles=roles, csrf_protect=csrf_protect, render=render)

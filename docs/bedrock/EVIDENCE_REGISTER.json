@@ -1,0 +1,86 @@
+[
+  {
+    "control": "Source baseline",
+    "evidence_class": "Verified repository metadata",
+    "finding": "main 4bb27cf; #181 open; refreshed on 29 November 2026",
+    "source": "local git and GitHub API",
+    "remaining_gate": "Recheck before merge"
+  },
+  {
+    "control": "No default outbound AI",
+    "evidence_class": "Implemented/tested",
+    "finding": "Existing master gates plus BEDROCK_ENABLED false, absent manifest/budget denies",
+    "source": "app/config.py; provider factory; provider tests",
+    "remaining_gate": "Verify actual production flags"
+  },
+  {
+    "control": "Provider privacy",
+    "evidence_class": "Supplier documentation + code tests",
+    "finding": "Mode none required in source/destinations; invocation logging absent; no project/history/cache/tool config",
+    "source": "AWS retention/API/logging docs; verify_privacy tests",
+    "remaining_gate": "Actual account/region settings and supplier terms unverified"
+  },
+  {
+    "control": "No routine content review/training",
+    "evidence_class": "Supplier/contract review required",
+    "finding": "Mode none and accepted model terms must satisfy owner requirements",
+    "source": "AWS retention guide; DPA/model terms",
+    "remaining_gate": "Obtain actual account-specific acceptance; no blanket compliance assertion"
+  },
+  {
+    "control": "Regional control",
+    "evidence_class": "Implemented/tested",
+    "finding": "Exact expiring destination list from GetInferenceProfile; non-EU/global routes rejected",
+    "source": "ModelPolicy; profile drift tests",
+    "remaining_gate": "Owner has not approved European destination list"
+  },
+  {
+    "control": "Workload identity",
+    "evidence_class": "Implemented/stub-tested",
+    "finding": "ManagedIdentityCredential, exact claims, restricted STS role and renewal; explicit temporary SDK credentials",
+    "source": "FederatedClients tests; AWS/Microsoft official pattern",
+    "remaining_gate": "Actual App Service token issuance/trust/IAM/renewal unverified"
+  },
+  {
+    "control": "Data selection",
+    "evidence_class": "Implemented/tested",
+    "finding": "Selected study and current accepted bundle; withdrawn/restricted evidence excluded; source recheck before content/count/inference",
+    "source": "research_assistant.py and main route; eligibility tests",
+    "remaining_gate": "Real study governance/participant information and controller decisions required"
+  },
+  {
+    "control": "Minimisation",
+    "evidence_class": "Implemented/tested; residual risk",
+    "finding": "PR181 source/question redaction, case aliases and aggregate payload bounds; not anonymisation",
+    "source": "test_research_assistant.py",
+    "remaining_gate": "Unknown narrative identifiers/special-category content can remain"
+  },
+  {
+    "control": "Cost enforcement",
+    "evidence_class": "Implemented/tested",
+    "finding": "Atomic dual-scope reservations; conservative ambiguous charges; stale reservations retained; 80% UI alert",
+    "source": "ai_usage.py; SQLite concurrency and PostgreSQL CI test",
+    "remaining_gate": "Actual rates/billing and operational reconciliation require staging evidence"
+  },
+  {
+    "control": "Methodological control",
+    "evidence_class": "Implemented/tested; human evaluation pending",
+    "finding": "Controlled permitted tasks, per-claim citations, description/inference/interpretation, exact double-quote check",
+    "source": "PR181 + Bedrock tests",
+    "remaining_gate": "No proof of semantic grounding or measured comparative model quality"
+  },
+  {
+    "control": "Supplier/legal",
+    "evidence_class": "Draft only",
+    "finding": "Proposed schedule/privacy/DPA/study amendments; no publication",
+    "source": "LEGAL_AMENDMENTS_DRAFT.md",
+    "remaining_gate": "Controller authorisation/transfer/DPIA/metadata retention and incident process required"
+  },
+  {
+    "control": "Production",
+    "evidence_class": "Not verified or activated",
+    "finding": "No cloud changes or inference calls; source remains on isolated branch",
+    "source": "working branch / local test evidence",
+    "remaining_gate": "Current Azure digest/revision/backup, protected config operation and explicit merge/deploy/activation approval required"
+  }
+]
