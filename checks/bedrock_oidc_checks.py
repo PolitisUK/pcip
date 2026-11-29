@@ -160,7 +160,8 @@ def test_no_token_or_payload_files_are_written(tmp_path, monkeypatch, capsys):
 
 
 def test_protected_single_execution_workflow_has_no_aws_or_upload_steps():
-    workflow = Path(".github/workflows/bedrock-oidc-diagnostic.yml").read_text()
+    assert not Path(".github/workflows/bedrock-oidc-diagnostic.yml").exists()
+    workflow = Path("checks/fixtures/retired-bedrock-oidc-diagnostic.yml").read_text()
     assert "on:\n  workflow_dispatch:\npermissions:" in workflow
     assert "github.repository == 'PolitisUK/pcip' && github.ref == 'refs/heads/main'" in workflow
     assert "github.run_number == 1 && github.run_attempt == 1" in workflow

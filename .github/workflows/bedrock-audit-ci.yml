@@ -6,6 +6,7 @@ on:
       - '.github/workflows/bedrock-oidc-diagnostic.yml'
       - 'scripts/diagnose_github_oidc.py'
       - 'checks/bedrock_oidc_checks.py'
+      - 'checks/fixtures/retired-bedrock-oidc-diagnostic.yml'
       - 'docs/bedrock/OIDC_DIAGNOSTIC.md'
       - 'scripts/audit_bedrock_aws.py'
       - 'checks/bedrock_audit_checks.py'
