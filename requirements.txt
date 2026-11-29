@@ -12,7 +12,7 @@ httpx==0.28.1
 # Direct security floors for transitive authentication and HTTP dependencies.
 pyjwt>=2.15.0,<3
 urllib3>=2.8.0,<3
-oauthlib>=4.0.0,<5
+oauthlib>=4.0.1,<5
 
 alembic==1.14.1
 azure-identity==1.19.0
@@ -20,6 +20,6 @@ azure-storage-blob==12.24.0
 azure-keyvault-secrets==4.9.0
 azure-servicebus==7.14.3
 
-authlib==1.7.2
+authlib==1.9.1
 cryptography==50.0.0
-azure-monitor-opentelemetry==1.8.9
+azure-monitor-opentelemetry==1.8.11
