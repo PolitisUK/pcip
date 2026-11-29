@@ -1,0 +1,44 @@
+name: Read-only Bedrock AWS audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bedrock-aws-audit
+  cancel-in-progress: false
+jobs:
+  metadata:
+    if: github.repository == 'PolitisUK/pcip' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: bedrock-audit
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.lock
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::989524731482:role/citizen-centric-github-bedrock-audit
+          aws-region: eu-west-2
+          allowed-account-ids: '989524731482'
+          role-duration-seconds: 900
+          unset-current-credentials: true
+          inline-session-policy: >-
+            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["sts:GetCallerIdentity","iam:GetRole","iam:ListRolePolicies","iam:GetRolePolicy","iam:ListAttachedRolePolicies","iam:GetPolicy","iam:GetPolicyVersion","iam:GetOpenIDConnectProvider","bedrock:GetInferenceProfile","bedrock:GetFoundationModelAvailability","bedrock:GetAccountDataRetention","bedrock:GetModelInvocationLoggingConfiguration"],"Resource":"*"}]}
+      - name: Read metadata only
+        run: python -m scripts.audit_bedrock_aws
+      - name: Retain metadata report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bedrock-aws-audit
+          path: bedrock-aws-audit.json
+          if-no-files-found: warn
+          retention-days: 7
