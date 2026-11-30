@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from botocore.exceptions import ClientError
-from scripts.audit_bedrock_aws import ACCOUNT, MODEL, ROLE, audit
+from scripts.audit_bedrock_aws import ACCOUNT, AUDIT_ROLE, MODEL, REGIONS, ROLE, audit, safe_error
 
 
 def clients(account=ACCOUNT, destinations=None, retention="none", logging=False, missing_role=False):
@@ -23,6 +23,7 @@ def clients(account=ACCOUNT, destinations=None, retention="none", logging=False,
             return call
         methods = {
             "get_caller_identity": {"Account": account},
+            "describe_regions": {"Regions": [{"RegionName": r, "OptInStatus": "opt-in-not-required"} for r in REGIONS]},
             "get_role": {"Role": {"Arn": "test", "AssumeRolePolicyDocument": {}}},
             "list_role_policies": {"PolicyNames": []},
             "list_attached_role_policies": {"AttachedPolicies": []},
@@ -48,7 +49,7 @@ def test_reads_source_and_actual_destinations_without_runtime_client():
     r = audit(factory)
     assert r["inference_calls"] == r["configuration_changes"] == 0
     assert {region for service, region, name in calls if name == "get_account_data_retention"} == {"eu-west-2", "eu-central-1"}
-    assert {service for service, _, _ in calls} == {"sts", "iam", "bedrock"}
+    assert {service for service, _, _ in calls} == {"sts", "iam", "bedrock", "ec2"}
 
 
 def test_unexpected_destinations_are_reported_without_contacting_them():
@@ -62,6 +63,38 @@ def test_missing_role_reports_failure_without_sensitive_error_text():
     r = audit(factory)
     assert r["checks"]["runtime_role"]["status"] == "unverified"
     assert "sensitive" not in json.dumps(r)
+
+
+@pytest.mark.parametrize("code,status", [("AccessDeniedException", 403), ("AuthFailure", 401),
+                                       ("OptInRequired", 403), ("UnknownOperationException", 404)])
+def test_error_diagnostics_keep_safe_codes_without_message_headers_or_request_ids(code, status):
+    error = ClientError({"Error": {"Code": code, "Message": "secret-body"},
+                         "ResponseMetadata": {"HTTPStatusCode": status,
+                                              "RequestId": "secret-id",
+                                              "HTTPHeaders": {"token": "secret-token"}}}, "test")
+    value = safe_error(error)
+    assert value["aws_error_code"] == code and value["http_status"] == status
+    assert "secret" not in json.dumps(value)
+
+
+def test_unrecognised_error_code_cannot_exfiltrate_content():
+    value = safe_error(ClientError({"Error": {"Code": "secret-body", "Message": "secret"},
+                                   "ResponseMetadata": {"HTTPStatusCode": "secret"}}, "test"))
+    assert value["aws_error_code"] == "OtherClientError"
+    assert "http_status" not in value and "secret" not in json.dumps(value)
+
+
+def test_missing_region_status_fails_closed_and_audit_role_is_read():
+    factory, calls = clients()
+    def missing_region(service, region):
+        value = factory(service, region)
+        if service == "ec2":
+            value.describe_regions = lambda **kw: {"Regions": []}
+        return value
+    report = audit(missing_region)
+    assert report["checks"]["region_opt_in"]["status"] == "unverified_incomplete"
+    assert report["checks"]["audit_role"]["status"] == "read"
+    assert sum(name == "get_role" for _, _, name in calls) == 2
 
 
 @pytest.mark.parametrize("retention,logging", [("default", False), ("none", True)])
@@ -79,6 +112,29 @@ def test_proposed_role_denies_all_nonmetadata_actions():
     workflow = Path(".github/workflows/bedrock-aws-audit.yml").read_text()
     assert "workflow_dispatch:" in workflow and "pull_request:" not in workflow
     assert "github.ref == 'refs/heads/main'" in workflow
+
+
+def test_every_audit_allow_is_metadata_only_and_no_mutating_or_content_api_is_exempted():
+    policy = json.loads(Path("docs/bedrock/github-audit-permissions.proposed.json").read_text())
+    exempt = set(policy["Statement"][0]["NotAction"])
+    grants = {action for statement in policy["Statement"] if statement["Effect"] == "Allow"
+              for action in statement["Action"]}
+    assert grants == exempt
+    assert all(action.startswith(("sts:Get", "iam:Get", "iam:List", "bedrock:Get"))
+               or action == "ec2:DescribeRegions" for action in grants)
+    for forbidden in ("bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream",
+                      "bedrock:CountTokens", "bedrock:PutAccountDataRetention",
+                      "bedrock:DeleteModelInvocationLoggingConfiguration",
+                      "aws-marketplace:Subscribe", "iam:PutRolePolicy", "sts:AssumeRole"):
+        assert forbidden not in exempt
+
+
+def test_region_diagnostic_grant_cannot_describe_instances_or_use_other_endpoints():
+    policy = json.loads(Path("docs/bedrock/github-audit-permissions.proposed.json").read_text())
+    grant = next(s for s in policy["Statement"] if s.get("Sid") == "ReadRegionOptInOnly")
+    assert grant["Action"] == ["ec2:DescribeRegions"]
+    assert grant["Resource"] == "*"
+    assert grant["Condition"] == {"StringEquals": {"aws:RequestedRegion": "eu-west-2"}}
 
 
 def credentials_step():
@@ -113,8 +169,8 @@ def test_exact_existing_audit_role_is_distinct_from_runtime_role():
     assert ROLE == "citizen-centric-bedrock-staging"
     policy = json.loads(Path("docs/bedrock/github-audit-permissions.proposed.json").read_text())
     role_read = next(s for s in policy["Statement"] if "iam:GetRole" in s.get("Action", []))
-    assert role_read["Resource"] == f"arn:aws:iam::{ACCOUNT}:role/{ROLE}"
-    assert role_read["Resource"] != audit_arn
+    assert set(role_read["Resource"]) == {f"arn:aws:iam::{ACCOUNT}:role/{ROLE}", audit_arn}
+    assert AUDIT_ROLE != ROLE
     guide = Path("docs/bedrock/GITHUB_AUDIT_SETUP.md").read_text()
     assert audit_arn in guide
     assert "citizen-centric-github-bedrock-audit" not in guide
