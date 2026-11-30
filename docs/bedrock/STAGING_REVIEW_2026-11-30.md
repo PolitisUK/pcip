@@ -1,5 +1,7 @@
 # Citizen Centric Bedrock — consolidated review and next-stage blockers
 
+**Historical review — superseded for execution status by [the protected audit outcome](AUDIT_OUTCOME_46415870012.md). PR #190 has since merged and the single audit has run; the observations below are preserved as the pre-run record.**
+
 30 November 2026. This report supplements [STAGING_PREPARATION.md](STAGING_PREPARATION.md) and records the subsequent authorised review. It distinguishes live observations, historical account evidence and proposals. **No IAM correction or additional protected AWS audit has been performed in this stage.** The newly authorised single audit execution remains unused. PR #189 remains draft; PR #182 remains unmerged.
 
 ## 1. Verified findings
