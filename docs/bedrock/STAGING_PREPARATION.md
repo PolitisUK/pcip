@@ -1,5 +1,7 @@
 # Citizen Centric Bedrock staging implementation plan
 
+Latest follow-up: [consolidated review and next-stage blockers](STAGING_REVIEW_2026-11-30.md). PR #189 remains draft; audit-only diagnostics are separately proposed in PR #190.
+
 Prepared 30 November 2026. Review-only proposals; no cloud configuration applied, agreement accepted, model invoked or research content transmitted. PR #182 remains unmerged and AI was not enabled. Production settings were untouched; this is not a fresh inspection of production flag values.
 
 ## Decision and delivery record
