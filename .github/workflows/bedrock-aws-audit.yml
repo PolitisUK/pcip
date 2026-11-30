@@ -32,7 +32,7 @@ jobs:
           role-duration-seconds: 900
           unset-current-credentials: true
           inline-session-policy: >-
-            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["sts:GetCallerIdentity","iam:GetRole","iam:ListRolePolicies","iam:GetRolePolicy","iam:ListAttachedRolePolicies","iam:GetPolicy","iam:GetPolicyVersion","iam:GetOpenIDConnectProvider","bedrock:GetInferenceProfile","bedrock:GetFoundationModelAvailability","bedrock:GetAccountDataRetention","bedrock:GetModelInvocationLoggingConfiguration"],"Resource":"*"}]}
+            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["sts:GetCallerIdentity","iam:GetRole","iam:ListRolePolicies","iam:GetRolePolicy","iam:ListAttachedRolePolicies","iam:GetPolicy","iam:GetPolicyVersion","iam:GetOpenIDConnectProvider","bedrock:GetInferenceProfile","bedrock:GetFoundationModelAvailability","bedrock:GetAccountDataRetention","bedrock:GetModelInvocationLoggingConfiguration","ec2:DescribeRegions"],"Resource":"*"}]}
       - name: Read metadata only
         run: python -m scripts.audit_bedrock_aws
       - name: Retain metadata report
