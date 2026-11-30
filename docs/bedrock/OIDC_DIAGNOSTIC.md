@@ -14,7 +14,7 @@ The code uses the GitHub-provided OIDC endpoint, restricts it to HTTPS under `.a
 
 A successful job means the diagnostic collected claims. Inspect `status` and each `exact_match`; a mismatch is reported without failing collection. Capitalisation is not normalised for trust evaluation. `case_only_difference` is diagnostic information, never acceptance.
 
-GitHub documents immutable subject formats containing owner and repository IDs for newer or opted-in repositories. The diagnostic recognises the environment-specific immutable format, while still marking it unequal to the current recorded legacy subject. Other custom subject formats are retained verbatim in the allowlisted subject claim, subject to length/control-character/token-shape checks.
+GitHub documents immutable subject formats containing owner and repository IDs for newer or opted-in repositories. The diagnostic recognises the environment-specific immutable format; the historical run compared it with the then-recorded legacy subject. The current proposed template now uses the verified immutable subject. Other custom subject formats are retained verbatim in the allowlisted subject claim, subject to length/control-character/token-shape checks.
 
 The diagnostic is a separate workflow. If custom subject templates include a workflow reference, its subject may differ from `bedrock-aws-audit.yml`; do not copy a diagnostic-specific subject into the audit role trust. Determine the corresponding exact audit-workflow subject before proposing any correction. With the ordinary environment-based legacy or immutable subject, both jobs share repository and environment context.
 
@@ -38,3 +38,9 @@ Issuer, audience, repository case, environment and ref all matched. The only com
 The observed immutable subject has no workflow-specific component. The proposed corrective action is to replace only the audit role trust's exact sub condition with this observed value, retaining StringEquals, the provider principal, STS audience, read-only permissions and environment protections. This is for `arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly`, not the separate Azure staging runtime role. No AWS correction or further audit was performed or authorised by this diagnostic.
 
 The active workflow file is removed by the cleanup change; tests assert its absence and preserve its reviewed single-run protections in an inert fixture. Reintroduction or another token diagnostic requires separate authorisation.
+
+## Current proposed trust template
+
+On 30 November 2026 the owner confirmed the AWS audit role trust was updated to the observed immutable subject. The separate repository PR updates github-audit-trust.proposed.json and tests to match that observed value; this does not apply or read any AWS configuration. Tests preserve the historical legacy mismatch as an explicit regression while requiring the immutable subject for the current template. The diagnostic workflow remains retired and no new OIDC diagnostic is authorised.
+
+Protected AWS audit run 46373495456 on 30 November 2026 authenticated successfully and independently verified account 989524731482 after the owner applied the trust correction. Metadata collection nevertheless failed its IAM/model/privacy checks; see GITHUB_AUDIT_SETUP.md for the exact remaining blockers. Successful GitHub authentication does not establish Azure runtime federation or approve AI activation.

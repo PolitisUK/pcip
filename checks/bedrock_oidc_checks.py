@@ -11,7 +11,8 @@ from scripts import diagnose_github_oidc as diagnostic
 
 
 TRUST = json.loads(diagnostic.TRUST_PATH.read_text())
-SUBJECT = "repo:PolitisUK/pcip:environment:bedrock-audit"
+SUBJECT = "repo:PolitisUK@307562415/pcip@1307661072:environment:bedrock-audit"
+LEGACY_SUBJECT = "repo:PolitisUK/pcip:environment:bedrock-audit"
 
 
 def claims(**changes):
@@ -61,9 +62,11 @@ def test_capitalisation_is_compared_exactly(key):
     assert report["comparisons"][key]["exact_match"] is False
 
 
-def test_immutable_subject_is_detected_without_weakening_comparison():
-    subject = "repo:PolitisUK@307562415/pcip@1307661072:environment:bedrock-audit"
-    report = diagnostic.compare_claims(claims(sub=subject), TRUST)
+def test_immutable_subject_is_detected_against_historical_legacy_trust():
+    subject = SUBJECT
+    historical = json.loads(json.dumps(TRUST))
+    historical["Statement"][0]["Condition"]["StringEquals"]["token.actions.githubusercontent.com:sub"] = LEGACY_SUBJECT
+    report = diagnostic.compare_claims(claims(sub=subject), historical)
     assert report["subject_format"] == "immutable_repository_ids"
     assert report["comparisons"]["sub"]["actual"] == subject
     assert report["comparisons"]["sub"]["exact_match"] is False
@@ -170,3 +173,14 @@ def test_protected_single_execution_workflow_has_no_aws_or_upload_steps():
     assert "          persist-credentials: false\n" in workflow
     assert "run: python -B -m scripts.diagnose_github_oidc" in workflow
     assert all(word not in workflow for word in ["aws-actions/", "upload-artifact", "pull_request:", "secrets.", "curl ", "pip install", "tee "])
+
+
+@pytest.mark.parametrize("subject", [LEGACY_SUBJECT, SUBJECT.lower(),
+    SUBJECT.replace("@307562415", "@111111111"),
+    SUBJECT.replace("@1307661072", "@1111111111"),
+    SUBJECT.replace(":environment:bedrock-audit", ":environment:production"),
+    "repo:PolitisUK*/*:environment:bedrock-audit"])
+def test_only_verified_immutable_subject_matches_current_template(subject):
+    report = diagnostic.compare_claims(claims(sub=subject), TRUST)
+    assert report["status"] == "claims_mismatch"
+    assert report["comparisons"]["sub"]["exact_match"] is False

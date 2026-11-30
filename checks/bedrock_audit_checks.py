@@ -137,5 +137,5 @@ def test_manual_environment_gate_and_metadata_session_scope_are_preserved():
     assert statement["Principal"]["Federated"] == f"arn:aws:iam::{ACCOUNT}:oidc-provider/token.actions.githubusercontent.com"
     assert statement["Condition"]["StringEquals"] == {
         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-        "token.actions.githubusercontent.com:sub": "repo:PolitisUK/pcip:environment:bedrock-audit",
+        "token.actions.githubusercontent.com:sub": "repo:PolitisUK@307562415/pcip@1307661072:environment:bedrock-audit",
     }
