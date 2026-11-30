@@ -1,0 +1,101 @@
+{
+  "status": "PROPOSED_NOT_EXECUTABLE_NO_CHANGES_APPLIED",
+  "tenant_id": "dcfddcfb-bdb4-473d-b8bc-30527ff788fc",
+  "staging_principal_id": "fa7964be-3adf-4978-a8cd-af595297baf1",
+  "staging_client_id": "b2743846-9cb1-4cca-a775-e29e229be45d",
+  "unresolved_values": [
+    "audience_application_object_id",
+    "audience_application_app_id",
+    "audience_resource_service_principal_id",
+    "actual_token_subject"
+  ],
+  "preconditions": [
+    "Separate approval for each listed write.",
+    "Existing authorised administrative session; no new workload Graph permissions.",
+    "Read-before-write; preserve unrelated objects/assignments.",
+    "Do not execute unresolved ${...} values."
+  ],
+  "requests": [
+    {
+      "step": 1,
+      "method": "POST",
+      "path": "/v1.0/applications",
+      "body": {
+        "displayName": "Citizen Centric Bedrock staging federation audience",
+        "signInAudience": "AzureADMyOrg",
+        "api": {
+          "requestedAccessTokenVersion": 1
+        },
+        "appRoles": [
+          {
+            "allowedMemberTypes": [
+              "Application"
+            ],
+            "description": "Allow the existing Citizen Centric staging managed identity to obtain federation audience tokens.",
+            "displayName": "BedrockStagingFederation",
+            "id": "6dbd08f9-17fd-4f8c-9668-026d8ef312c6",
+            "isEnabled": true,
+            "value": "Bedrock.Staging.Federate"
+          }
+        ]
+      },
+      "readback": [
+        "id",
+        "appId",
+        "signInAudience",
+        "api",
+        "appRoles",
+        "identifierUris"
+      ],
+      "condition": "Only if the separately approved dedicated resource is absent."
+    },
+    {
+      "step": 2,
+      "method": "PATCH",
+      "path": "/v1.0/applications/${audience_application_object_id}",
+      "body": {
+        "identifierUris": [
+          "api://${audience_application_app_id}"
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "method": "POST",
+      "path": "/v1.0/servicePrincipals",
+      "body": {
+        "appId": "${audience_application_app_id}"
+      },
+      "condition": "Only if no corresponding resource service principal exists; portal registration may create it already.",
+      "readback": [
+        "id",
+        "appId",
+        "appRoles",
+        "appRoleAssignmentRequired"
+      ]
+    },
+    {
+      "step": 4,
+      "method": "PATCH",
+      "path": "/v1.0/servicePrincipals/${audience_resource_service_principal_id}",
+      "body": {
+        "appRoleAssignmentRequired": true
+      }
+    },
+    {
+      "step": 5,
+      "method": "POST",
+      "path": "/v1.0/servicePrincipals/${audience_resource_service_principal_id}/appRoleAssignedTo",
+      "body": {
+        "principalId": "fa7964be-3adf-4978-a8cd-af595297baf1",
+        "resourceId": "${audience_resource_service_principal_id}",
+        "appRoleId": "6dbd08f9-17fd-4f8c-9668-026d8ef312c6"
+      },
+      "condition": "Only if this exact assignment is missing; stop on unexpected assignees, do not delete them."
+    }
+  ],
+  "app_service_identity_changes": [],
+  "credentials_created": [],
+  "workload_graph_permissions_granted": [],
+  "aws_or_production_changes": []
+}
