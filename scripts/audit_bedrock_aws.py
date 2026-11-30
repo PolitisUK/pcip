@@ -15,6 +15,29 @@ PROFILE = "eu." + MODEL
 REGIONS = {"eu-west-2", "eu-west-1", "eu-west-3", "eu-central-1",
            "eu-north-1", "eu-south-1", "eu-south-2"}
 ROLE = "citizen-centric-bedrock-staging"
+AUDIT_ROLE = "CitizenCentricGitHubBedrockAuditReadOnly"
+# Finite enum: a provider-supplied string must never become an output channel.
+ERROR_CODES = {
+    "AccessDenied", "AccessDeniedException", "UnauthorizedOperation",
+    "AuthFailure", "UnrecognizedClientException", "InvalidClientTokenId",
+    "OptInRequired", "RegionDisabledException", "UnknownOperationException",
+    "ValidationException", "ResourceNotFoundException", "NoSuchEntity",
+    "NoSuchEntityException", "ThrottlingException", "InternalServerException",
+    "ServiceUnavailableException", "ExpiredToken", "ExpiredTokenException",
+    "SignatureDoesNotMatch", "InvalidSignatureException",
+}
+
+
+def safe_error(error):
+    """Keep diagnostic enums only; never copy messages, headers or request IDs."""
+    result = {"status": "unverified", "error_category": type(error).__name__}
+    if isinstance(error, ClientError):
+        code = error.response.get("Error", {}).get("Code")
+        result["aws_error_code"] = code if code in ERROR_CODES else "OtherClientError"
+        status = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+        if type(status) is int and 100 <= status <= 599:
+            result["http_status"] = status
+    return result
 
 
 def audit(client):
@@ -31,7 +54,7 @@ def audit(client):
             return result
         except (ClientError, BotoCoreError) as error:
             # Never emit exception messages, headers or credential material.
-            checks[name] = {"status": "unverified", "error_category": type(error).__name__}
+            checks[name] = safe_error(error)
             return None
 
     caller = read("account", client("sts", SOURCE).get_caller_identity)
@@ -39,26 +62,46 @@ def audit(client):
         report["status"] = "blocked_wrong_or_unverified_account"
         return report
     report["account"] = ACCOUNT
+    region_info = read("region_opt_in", client("ec2", SOURCE).describe_regions,
+                       AllRegions=True, RegionNames=sorted(REGIONS))
+    if region_info is not None:
+        values = {r.get("RegionName"): r.get("OptInStatus")
+                  for r in region_info.get("Regions", [])}
+        allowed = {"opt-in-not-required", "opted-in", "not-opted-in"}
+        checks["region_opt_in"].update({
+            "regions": {r: values.get(r) if values.get(r) in allowed else "unverified"
+                        for r in sorted(REGIONS)},
+            "all_region_statuses_known": all(values.get(r) in allowed for r in REGIONS),
+        })
+        # CRIS may route into non-opted-in Regions. This is diagnostic evidence,
+        # not a requirement to enable Regions or proof of privacy compliance.
+        if not checks["region_opt_in"]["all_region_statuses_known"]:
+            checks["region_opt_in"]["status"] = "unverified_incomplete"
     iam = client("iam", SOURCE)
-    role = read("runtime_role", iam.get_role, RoleName=ROLE)
-    if role:
+
+    def inspect_role(name, prefix, role_check):
+        role = read(role_check, iam.get_role, RoleName=name)
+        if not role:
+            return
         info = role["Role"]
-        checks["runtime_role"].update({"arn": info["Arn"],
+        checks[role_check].update({"arn": info["Arn"],
             "trust": info["AssumeRolePolicyDocument"],
             "boundary": info.get("PermissionsBoundary")})
-        inline = read("inline_policies", iam.list_role_policies, RoleName=ROLE)
-        attached = read("attached_policies", iam.list_attached_role_policies, RoleName=ROLE)
+        inline_key, attached_key = prefix + "inline_policies", prefix + "attached_policies"
+        inline = read(inline_key, iam.list_role_policies, RoleName=name)
+        attached = read(attached_key, iam.list_attached_role_policies, RoleName=name)
         if inline:
-            checks["inline_policies"]["names"] = inline["PolicyNames"]
-            for name in inline["PolicyNames"]:
-                p = read("inline:" + name, iam.get_role_policy, RoleName=ROLE, PolicyName=name)
+            checks[inline_key]["names"] = inline["PolicyNames"]
+            for policy_name in inline["PolicyNames"]:
+                key = prefix + "inline:" + policy_name
+                p = read(key, iam.get_role_policy, RoleName=name, PolicyName=policy_name)
                 if p:
-                    checks["inline:" + name]["document"] = p["PolicyDocument"]
+                    checks[key]["document"] = p["PolicyDocument"]
             if inline.get("IsTruncated"):
-                checks["inline_policies"]["status"] = "unverified_truncated"
+                checks[inline_key]["status"] = "unverified_truncated"
         arns = [p["PolicyArn"] for p in (attached or {}).get("AttachedPolicies", [])]
         if attached and attached.get("IsTruncated"):
-            checks["attached_policies"]["status"] = "unverified_truncated"
+            checks[attached_key]["status"] = "unverified_truncated"
         boundary = info.get("PermissionsBoundary", {}).get("PermissionsBoundaryArn")
         for arn in sorted(set(arns + ([boundary] if boundary else []))):
             p = read("policy:" + arn, iam.get_policy, PolicyArn=arn)
@@ -67,6 +110,8 @@ def audit(client):
                          VersionId=p["Policy"]["DefaultVersionId"])
                 if v:
                     checks["version:" + arn]["document"] = v["PolicyVersion"]["Document"]
+    inspect_role(ROLE, "", "runtime_role")
+    inspect_role(AUDIT_ROLE, "audit_", "audit_role")
     oidc = read("entra_oidc", iam.get_open_id_connect_provider,
                 OpenIDConnectProviderArn=f"arn:aws:iam::{ACCOUNT}:oidc-provider/sts.windows.net/{TENANT}/")
     if oidc:

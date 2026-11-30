@@ -16,7 +16,8 @@
         "bedrock:GetInferenceProfile",
         "bedrock:GetFoundationModelAvailability",
         "bedrock:GetAccountDataRetention",
-        "bedrock:GetModelInvocationLoggingConfiguration"
+        "bedrock:GetModelInvocationLoggingConfiguration",
+        "ec2:DescribeRegions"
       ],
       "Resource": "*"
     },
@@ -35,7 +36,10 @@
         "iam:GetRolePolicy",
         "iam:ListAttachedRolePolicies"
       ],
-      "Resource": "arn:aws:iam::989524731482:role/citizen-centric-bedrock-staging"
+      "Resource": [
+        "arn:aws:iam::989524731482:role/citizen-centric-bedrock-staging",
+        "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly"
+      ]
     },
     {
       "Effect": "Allow",
@@ -72,6 +76,19 @@
             "eu-south-1",
             "eu-south-2"
           ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadRegionOptInOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeRegions"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "eu-west-2"
         }
       }
     }
