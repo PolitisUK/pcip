@@ -1,6 +1,16 @@
 # Citizen Centric Bedrock — consolidated staging implementation plan
 
-Updated 30 November 2026 after protected audit **46415870012**. **PR #189 remains draft; PR #182 remains unmerged.** This stage prepares decisions and exact future changes. It does not authorise another audit, cloud change, agreement, charge, deployment, AI activation or content transmission.
+Updated 1 December 2026 after protected audit **46415870012** and Thomas's manual organization/region inspection. **PR #189 remains draft; PR #182 remains unmerged.** This stage prepares decisions and exact future changes. It does not authorise another audit, cloud change, agreement, charge, deployment, AI activation or content transmission.
+
+## New confirmed findings and proposed amendment
+
+Thomas confirmed policy **AdvancedModeRegionRestrictionSecurityControlPolicy**, **p-232d8zg2**, attached to root **r-ao9z** in organization **o-ug9js5h5yt**. RegionFloor omits the two privacy reads and DescribeRegions. ManagedAccountSecurityControlPolicy contains only BlockOrgEscape and ProtectManagedRoles; the budget-deny policy is unattached. Milan and Spain are both disabled. These are owner-confirmed manual facts, not a new API run.
+
+The [exact RegionFloor amendment scope and offline generator](REGION_FLOOR_AMENDMENT.md) preserves other principals, accounts, operations and statements. Only the exact audit role in account 989524731482 receives the two privacy-read exceptions in seven regions and DescribeRegions through London. No IAM audit-role expansion is proposed. **The complete current policy Content JSON is still needed to generate/certify a paste-ready full replacement; the facts/IDs alone do not safely reconstruct every statement.** The policy page remains unavailable in this browser; no cloud change or audit was attempted.
+
+The [operations review](REGION_POLICY_OPERATIONS_REVIEW.md) documents AWS-supported editing after activation, the absence of an unconditional anti-overwrite guarantee, exact console instructions, separate Milan/Spain account-wide implications and conditional Support wording. Support is not necessary merely because AWS created this policy. The Azure review now includes the exact existing administrative Graph scopes and privileged SCM preflight; no new consent or RBAC is proposed.
+
+Immediate sequence: obtain the full Content once → generate and review complete candidate/diff offline → obtain exact SCP-change approval and a separate two-region decision → apply only approved changes through an authorized route → seek a separately approved verification only after prerequisites are ready. Continue Azure audience/assignment approval preparation in parallel. No save, region opt-in, token probe or audit is authorized now.
 
 ## Current decision and evidence
 
@@ -16,7 +26,7 @@ Audit-only PR #190 merged at `ae6095660fe5180eaf32d903884b6db2e275b7b1` after pa
 | Model agreement | NOT_AVAILABLE in the five readable regions; Milan/Spain unverified |
 | Privacy | Stockholm retention `inherit`, invocation logging unconfigured; other destinations unverified |
 | Regional failures | Four-region privacy AccessDeniedException 403; Milan/Spain UnrecognizedClientException 403; London DescribeRegions UnauthorizedOperation 403 |
-| Fresh AWS Console attempt | IAM route displayed Site Unavailable / Unable to access this site, browser-route HTTP 403; one reload unchanged. No live organizational or region setting inspected |
+| Fresh AWS Console attempt | On 1 December, the exact Organizations policy route displayed Site Unavailable / Unable to access this site, browser-route HTTP 403. The full saved Content was not retrieved; the owner's manual findings are retained separately |
 | Azure evidence | Earlier live inspection on 29/30 November; not refreshed through authenticated Azure calls in this stage. IDs below are prior verified evidence, not new token claims |
 | New work in this stage | Parallel official-document research, concrete approval packages, support draft and repository documentation/proposal updates only |
 
@@ -26,11 +36,11 @@ The seven inference destinations have provisional geographical acceptance, condi
 
 | Workstream | Review document | Principal result |
 | --- | --- | --- |
-| AWS restrictions | [AWS_ACCOUNT_DIAGNOSIS.md](AWS_ACCOUNT_DIAGNOSIS.md) | A retained project RegionFloor SCP is the leading conditional explanation for the regional authorization pattern; inspect the actual selected region and account-to-root policy attachments before changing anything |
+| AWS restrictions | [AWS_ACCOUNT_DIAGNOSIS.md](AWS_ACCOUNT_DIAGNOSIS.md) | The root attachment and missing metadata exemptions are now confirmed manually; preserve the complete saved policy through the reviewed amendment generator |
 | Azure federation | [AZURE_FEDERATION_APPROVAL.md](AZURE_FEDERATION_APPROVAL.md) | Exact dedicated audience/app-role/assignment proposal and supported main-container claim-observation route; assigned app IDs and actual subject remain unknown |
 | Model and governance | [MODEL_GOVERNANCE_APPROVAL.md](MODEL_GOVERNANCE_APPROVAL.md) | Exact FTU/agreement inspection, shared-account privacy implications, proposed USD 5 evaluation cap and contractual/data-protection gates |
 
-AWS publishes a project regional policy that can remain after advanced-feature activation. If the selected region is Stockholm, its action exceptions fit the successful model reads and failed privacy/London EC2 reads. **This is an inference from documentation and observed asymmetry, not a live policy diagnosis.** Region opt-in/credential propagation is a separate explanation to test for Milan/Spain. Direct regional failures do not exclude either destination from cross-region inference. See the detailed account investigation for the discriminating evidence and conditional Support draft.
+The owner has now confirmed the root-attached regional policy and missing metadata exemptions. Their effective-deny implications explain the observed authorization pattern; no post-change success has been verified. The confirmed disabled status of Milan/Spain is consistent with the separate credential-recognition failures. Direct regional failures do not exclude either destination from cross-region inference. See the detailed account investigation for the discriminating evidence and conditional Support draft.
 
 AWS's advanced-feature documentation also states that earlier project spend limits are removed. Do not rely on a former project spend limit as the evaluation's stop control. Existing billing/account settings were not inspected in this stage. Sources: [post-activation project policies](https://docs.aws.amazon.com/accounts/latest/reference/scps-and-rcps-for-projects.html), [activation consequences](https://docs.aws.amazon.com/accounts/latest/reference/activate-advanced-features.html).
 
@@ -38,7 +48,7 @@ AWS's advanced-feature documentation also states that earlier project spend limi
 
 | Order | Concrete action | Owner / authority | Completion evidence |
 | --- | --- | --- | --- |
-| 1 | Obtain **one read-only AWS administration evidence bundle**: exact relevant SCP statements/attachments and selected-region value; Milan/Spain region statuses; existing failed-read and successful STS event classifications; model FTU/offer state; other Bedrock workload/logging consumers | Existing AWS organization/account administrator; assistant where a functioning authorised route exists. Current browser cannot obtain it. No audit-role expansion or infrastructure change | Sanitised findings sufficient to identify or reject RegionFloor/opt-in causes; no raw events, credentials or research data |
+| 1 | Obtain the **complete current Content JSON of p-232d8zg2**; attachment, missing exemptions and Milan/Spain disabled status are already confirmed. Generate the complete candidate and diff offline; do not repeat already-completed manual checks | Existing AWS organization/account administrator; assistant where a functioning authorised route exists. Current browser cannot obtain it. No audit-role expansion or infrastructure change | Complete baseline and canonical hash, exact candidate/diff and quota check; no raw events, credentials or research data |
 | 2, parallel | Review/approve the exact **Entra audience and staging-only assignment package A**, plus **one main-container claim observation package B** | Separate approval required. Assistant can use existing authorised UI/Graph/SCM access where available; administrator handles only inaccessible directory/assignment/session step | Read-back of new actual app/object/resource IDs and one seven-field validated claim record; no AWS/model call |
 | 3 | From the actual AWS policy, prepare only the evidenced remediation; from actual Azure claims, render exact AWS provider/trust and initial metadata-only role/boundary | Preparation can proceed directly once evidence exists; cloud application requires separate approval | Reviewable exact diffs; preserve wider regional/security controls and keep audit/runtime identities separate |
 | 4 | Resolve model agreement/FTU and shared-account privacy-impact decisions together, without first-use invocation | Owner/procurement/account owners approve exact offered agreement and account impacts before any submit/write | Approved offer/version/entity/use-case; explicit account workload inventory; exact per-region privacy change list |
@@ -100,6 +110,6 @@ The existing future inference proposal separates profile-resource and profile-co
 
 ## Completion and remaining authority
 
-This preparation is complete when the current plan, three detailed workstream documents, exact proposal sequence and conditional support wording are reviewable in draft PR #189, relevant offline/security/CI checks have passed and no execution beyond the authorised repository work has occurred. Actual regional settings, inherited SCPs, model offer/FTU status and other shared-account workloads remain manual/unverified because the available AWS Console route failed. Actual Azure audience/subject/runtime exchange remain unresolved until separately approved configuration and token observation.
+This preparation is complete when the current plan, three detailed workstream documents, exact proposal sequence and conditional support wording are reviewable in draft PR #189, relevant offline/security/CI checks have passed and no execution beyond the authorised repository work has occurred. Root policy attachment/missing exemptions and Milan/Spain disabled status are now manually confirmed; the full policy baseline, saved candidate, model offer/FTU status and other shared-account workloads remain unresolved. Older 30 November investigation steps below are preserved for context; the 1 December amendment/operations review governs the current next action. Actual Azure audience/subject/runtime exchange remain unresolved until separately approved configuration and token observation.
 
 No new protected audit, AWS/Azure infrastructure change, account permission expansion, model agreement acceptance, chargeable model operation, application deployment, AI enablement, research-data transmission or legal publication was performed in this stage. Production settings/data were untouched; this is not a fresh attestation of every production flag. PR #189 remains draft and PR #182 remains unmerged. Current CI results belong in the PR description so updating the report does not cause a reporting-only CI loop.

@@ -47,7 +47,14 @@
         "appRoles",
         "identifierUris"
       ],
-      "condition": "Only if the separately approved dedicated resource is absent."
+      "condition": "Only if the separately approved dedicated resource is absent.",
+      "administrative_permission_review": {
+        "least_delegated_scopes": [
+          "AppRegistration.Create"
+        ],
+        "accepted_existing_higher_scope": "Application.ReadWrite.All",
+        "source": "https://learn.microsoft.com/en-us/graph/api/application-post-applications?view=graph-rest-1.0"
+      }
     },
     {
       "step": 2,
@@ -57,6 +64,12 @@
         "identifierUris": [
           "api://${audience_application_app_id}"
         ]
+      },
+      "administrative_permission_review": {
+        "least_delegated_scopes": [
+          "Application.ReadWrite.All"
+        ],
+        "source": "https://learn.microsoft.com/en-us/graph/api/application-update?view=graph-rest-1.0"
       }
     },
     {
@@ -72,7 +85,13 @@
         "appId",
         "appRoles",
         "appRoleAssignmentRequired"
-      ]
+      ],
+      "administrative_permission_review": {
+        "least_delegated_scopes": [
+          "Application.ReadWrite.All"
+        ],
+        "source": "https://learn.microsoft.com/en-us/graph/api/serviceprincipal-post-serviceprincipals?view=graph-rest-1.0"
+      }
     },
     {
       "step": 4,
@@ -80,6 +99,12 @@
       "path": "/v1.0/servicePrincipals/${audience_resource_service_principal_id}",
       "body": {
         "appRoleAssignmentRequired": true
+      },
+      "administrative_permission_review": {
+        "least_delegated_scopes": [
+          "Application.ReadWrite.All"
+        ],
+        "source": "https://learn.microsoft.com/en-us/graph/api/serviceprincipal-update?view=graph-rest-1.0"
       }
     },
     {
@@ -91,11 +116,32 @@
         "resourceId": "${audience_resource_service_principal_id}",
         "appRoleId": "6dbd08f9-17fd-4f8c-9668-026d8ef312c6"
       },
-      "condition": "Only if this exact assignment is missing; stop on unexpected assignees, do not delete them."
+      "condition": "Only if this exact assignment is missing; stop on unexpected assignees, do not delete them.",
+      "administrative_permission_review": {
+        "least_delegated_scopes": [
+          "AppRoleAssignment.ReadWrite.All",
+          "Application.Read.All"
+        ],
+        "accepted_existing_higher_scope_for_read": "Application.ReadWrite.All",
+        "source": "https://learn.microsoft.com/en-us/graph/api/serviceprincipal-post-approleassignedto?view=graph-rest-1.0"
+      }
     }
   ],
   "app_service_identity_changes": [],
   "credentials_created": [],
   "workload_graph_permissions_granted": [],
-  "aws_or_production_changes": []
+  "aws_or_production_changes": [],
+  "administrative_access_review": {
+    "checked_on": "2026-12-01",
+    "mode": "existing_delegated_work_account_connection_only",
+    "existing_access_verified": false,
+    "sufficient_existing_scopes_for_whole_sequence": [
+      "Application.ReadWrite.All",
+      "AppRoleAssignment.ReadWrite.All"
+    ],
+    "new_scopes_or_roles_granted": false,
+    "scope_owner": "existing_administrative_client_not_either_workload_principal",
+    "directory_role_verified": false,
+    "stop_if_missing": "Return exact blocked operation for separate approval; do not grant consent, directory roles, or workload Graph permissions automatically."
+  }
 }

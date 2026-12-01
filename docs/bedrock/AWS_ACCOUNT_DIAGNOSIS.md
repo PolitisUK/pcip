@@ -1,5 +1,7 @@
 # AWS account restrictions — targeted next-stage investigation
 
+**Historical 30 November diagnosis: the [1 December operations review](REGION_POLICY_OPERATIONS_REVIEW.md) and [amendment preparation](REGION_FLOOR_AMENDMENT.md) record the owner-confirmed policy attachment and disabled-region findings. Do not repeat the completed manual checks.**
+
 Prepared 30 November 2026. Research and proposed read-only instructions only. No additional AWS audit, cloud API call, policy change, region enablement, model call or support submission was performed for this document. The live account baseline is [protected run 46415870012](AUDIT_OUTCOME_46415870012.md); GitHub authentication and the saved audit policy are already verified. Keep the audit role unchanged.
 
 The signed-in AWS IAM console route was attempted again in this stage. It displayed **Site Unavailable / Unable to access this site** with a browser-route HTTP 403; one reload was unchanged. No live account/organization policy or regional setting was therefore inspected. That browser failure is separate from the authenticated API error codes in the audit and does not identify the AWS policy denying the audit calls. No further AWS browser route or authentication workaround was attempted.

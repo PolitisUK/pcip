@@ -1,6 +1,6 @@
 # Azure staging federation — configuration for approval
 
-30 November 2026. Prepared after protected AWS audit 46415870012. **Proposal only: no Entra/Azure/AWS setting, token acquisition, runtime command or infrastructure change was executed.** This document supplements [STAGING_PREPARATION.md](STAGING_PREPARATION.md). PR #189 stays draft and PR #182 stays unmerged.
+Updated 1 December 2026. Prepared after protected AWS audit 46415870012. **Proposal only: no Entra/Azure/AWS setting, token acquisition, runtime command or infrastructure change was executed.** This document supplements [STAGING_PREPARATION.md](STAGING_PREPARATION.md). PR #189 stays draft and PR #182 stays unmerged.
 
 ## Fixed identity and unresolved identifiers
 
@@ -62,6 +62,22 @@ Use an existing authorised administrative connection. Do not create an automatio
 
 For the assignment operation, current Graph documentation specifies delegated `AppRoleAssignment.ReadWrite.All` plus `Application.Read.All` and an appropriate signed-in Entra administrative role. These are privileges of the existing administrative client/session, **not permissions to grant the staging resource or managed identity**. The new application must not be given those Graph permissions. Use an already authorised route or request the minimum administrative consent separately. The app/service-principal creation and update operations have their own Graph permission requirements; do not infer them from the assignment permission pair.
 
+### Administrative permission preflight — operation by operation
+
+The following is a review of **delegated work-account Graph access** for the existing administrative connection, not a permission-grant request. Check the actual client's consent and signed-in administrator's effective directory role before writes; neither was verified in this preparation. Azure subscription Owner/Contributor does not establish these Entra permissions.
+
+| Approved future operation | Documented delegated Graph permission | Existing administrator requirement relevant to this proposal |
+| --- | --- | --- |
+| Create resource application | `AppRegistration.Create`; existing `Application.ReadWrite.All` is a higher-permission alternative | Tenant creation policy/default rights or an existing supported role, such as Application Developer |
+| Patch resource API URI / v1 configuration | `Application.ReadWrite.All` | Existing ownership/default rights or an appropriate supported application-administration role |
+| Create matching resource service principal | `Application.ReadWrite.All` | For a single-tenant app, the documented owner/Application Developer route or an existing suitable application administrator |
+| Patch resource SP assignment-required | `Application.ReadWrite.All` | Existing supported application-administration authority for the resource SP |
+| Assign its one custom application role | `AppRoleAssignment.ReadWrite.All` + `Application.Read.All`; the latter can be satisfied by the documented higher `Application.ReadWrite.All` alternative | An existing supported role such as Cloud Application Administrator; this is a custom resource role, not a Microsoft Graph app-role grant |
+
+For a single already-authorised connection performing this whole sequence, `Application.ReadWrite.All` plus `AppRoleAssignment.ReadWrite.All` is the documented sufficient delegated scope combination; it avoids requesting an additional create-only/read-only scope merely to duplicate existing authority. **Do not consent those scopes automatically, give them to either workload principal, grant Directory.ReadWrite.All, or create a broadly privileged automation identity.** Prefer the already authorised administrative route; otherwise return the exact missing operation for separate approval. An application's ownership, API scope and the human's directory role are separate checks. Inspecting consent must not involve displaying the administrative access token.
+
+The Graph request manifest now records this delegated administrative requirement per step. No application-only administrative execution identity is proposed. Before changing an existing service principal, read it back: Microsoft's update documentation notes that a PATCH can also refresh inherited application properties. Stop on unrelated differences rather than silently accepting or overwriting them.
+
 ### Console equivalent and the one likely manual operation
 
 Entra admin centre → **Entra ID → App registrations → New registration**: use the proposed name, this tenant only, no redirect URI. In the registration, inspect **Manifest** for `api.requestedAccessTokenVersion=1`; **Expose an API** for `api://<returned-appId>`; and **App roles** for the exact Application-only role above. Under **Enterprise applications → the matching resource application → Properties**, set Assignment required to Yes only after approval.
@@ -85,6 +101,8 @@ az webapp config show \
 ```
 
 `sshEnabled` and applicable Azure policy govern access. If false, unknown or blocked, stop: **no enabling/configuration change is authorised**. No sshd requirement does not mean disabled SSH controls may be bypassed. No new RBAC grant, publishing authentication, access-rule change or compute resource is proposed.
+
+For the same exact staging app, inspect **Access control (IAM) → View my access** and existing inherited assignments. Microsoft's Kudu RBAC requirement includes `Microsoft.Web/sites/publish/Action` at the app's scope; Reader alone does not establish terminal access. This capability can also authorise publishing, so it must not be described as a read-only role even though the proposed command is diagnostic only. Use existing effective rights; do not grant Owner, Contributor, Website Contributor or a new custom publish role to obtain the probe. Read-only inspection of `sshEnabled`, existing Azure policy and SCM network restrictions is separate from permission to execute a container command. No role, policy or access-rule change is proposed.
 
 Exact proposed interactive command, **only after separate session/probe approval and satisfactory preflight**:
 
@@ -135,7 +153,7 @@ Do not change App Service identity configuration: the existing system identity i
 
 Packages A and B can be approved together to reduce handoffs; perform B only after read-back confirms A. Prepare C from B's actual evidence before requesting its approval. Bundle later privacy/routing/runtime metadata verification only after AWS account restrictions are understood. This avoids using successive protected GitHub audits to discover Azure token prerequisites.
 
-## Official sources checked on 30 November 2026
+## Official sources checked on 1 December 2026
 
 - [App Service system identity and internal token endpoint](https://learn.microsoft.com/en-us/azure/app-service/overview-managed-identity).
 - [App Service main-container terminal/exec, prerequisites and Kudu distinction](https://learn.microsoft.com/en-us/azure/app-service/configure-linux-open-ssh-session).
@@ -143,5 +161,6 @@ Packages A and B can be approved together to reduce handoffs; perform B only aft
 - [App-only tokens and assignment-required](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow#controlling-tokens-without-the-roles-claim).
 - [Managed-identity app-role assignment](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/assign-app-role-managed-identity-powershell).
 - [Graph resource-side app-role assignment API and permissions](https://learn.microsoft.com/en-us/graph/api/serviceprincipal-post-approleassignedto?view=graph-rest-1.0).
-- [Graph application creation](https://learn.microsoft.com/en-us/graph/api/application-post-applications?view=graph-rest-1.0) and [service-principal creation](https://learn.microsoft.com/en-us/graph/api/serviceprincipal-post-serviceprincipals?view=graph-rest-1.0).
+- [Graph application creation](https://learn.microsoft.com/en-us/graph/api/application-post-applications?view=graph-rest-1.0), [application update](https://learn.microsoft.com/en-us/graph/api/application-update?view=graph-rest-1.0), [service-principal creation](https://learn.microsoft.com/en-us/graph/api/serviceprincipal-post-serviceprincipals?view=graph-rest-1.0), and [service-principal update](https://learn.microsoft.com/en-us/graph/api/serviceprincipal-update?view=graph-rest-1.0).
+- [Kudu's existing RBAC permission requirement](https://learn.microsoft.com/en-us/azure/app-service/resources-kudu#rbac-permissions-required-to-access-kudu).
 - [AWS OIDC claim-key mapping](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html#condition-keys-wif).
