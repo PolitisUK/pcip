@@ -1,0 +1,317 @@
+{
+  "checked_at": "2026-11-30T12:10:07.529637+00:00",
+  "inference_calls": 0,
+  "configuration_changes": 0,
+  "checks": {
+    "account": {
+      "status": "read"
+    },
+    "region_opt_in": {
+      "status": "unverified",
+      "error_category": "ClientError",
+      "aws_error_code": "UnauthorizedOperation",
+      "http_status": 403
+    },
+    "runtime_role": {
+      "status": "unverified",
+      "error_category": "NoSuchEntityException",
+      "aws_error_code": "NoSuchEntity",
+      "http_status": 404
+    },
+    "audit_role": {
+      "status": "read",
+      "arn": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "trust": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Federated": "arn:aws:iam::989524731482:oidc-provider/token.actions.githubusercontent.com"
+            },
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+              "StringEquals": {
+                "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                "token.actions.githubusercontent.com:sub": "repo:PolitisUK@307562415/pcip@1307661072:environment:bedrock-audit"
+              }
+            }
+          }
+        ]
+      },
+      "boundary": null
+    },
+    "audit_inline_policies": {
+      "status": "read",
+      "names": [
+        "CitizenCentricGitHubBedrockAuditReadOnlyPolicy"
+      ]
+    },
+    "audit_attached_policies": {
+      "status": "read"
+    },
+    "audit_inline:CitizenCentricGitHubBedrockAuditReadOnlyPolicy": {
+      "status": "read",
+      "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "DenyEverythingExceptMetadata",
+            "Effect": "Deny",
+            "NotAction": [
+              "sts:GetCallerIdentity",
+              "iam:GetRole",
+              "iam:ListRolePolicies",
+              "iam:GetRolePolicy",
+              "iam:ListAttachedRolePolicies",
+              "iam:GetPolicy",
+              "iam:GetPolicyVersion",
+              "iam:GetOpenIDConnectProvider",
+              "bedrock:GetInferenceProfile",
+              "bedrock:GetFoundationModelAvailability",
+              "bedrock:GetAccountDataRetention",
+              "bedrock:GetModelInvocationLoggingConfiguration",
+              "ec2:DescribeRegions"
+            ],
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "sts:GetCallerIdentity"
+            ],
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "iam:GetRole",
+              "iam:ListRolePolicies",
+              "iam:GetRolePolicy",
+              "iam:ListAttachedRolePolicies"
+            ],
+            "Resource": [
+              "arn:aws:iam::989524731482:role/citizen-centric-bedrock-staging",
+              "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly"
+            ]
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "iam:GetPolicy",
+              "iam:GetPolicyVersion"
+            ],
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "iam:GetOpenIDConnectProvider"
+            ],
+            "Resource": "arn:aws:iam::989524731482:oidc-provider/sts.windows.net/dcfddcfb-bdb4-473d-b8bc-30527ff788fc/"
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "bedrock:GetInferenceProfile",
+              "bedrock:GetFoundationModelAvailability",
+              "bedrock:GetAccountDataRetention",
+              "bedrock:GetModelInvocationLoggingConfiguration"
+            ],
+            "Resource": "*",
+            "Condition": {
+              "StringEquals": {
+                "aws:RequestedRegion": [
+                  "eu-west-2",
+                  "eu-west-1",
+                  "eu-west-3",
+                  "eu-central-1",
+                  "eu-north-1",
+                  "eu-south-1",
+                  "eu-south-2"
+                ]
+              }
+            }
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "ec2:DescribeRegions"
+            ],
+            "Resource": "*",
+            "Condition": {
+              "StringEquals": {
+                "aws:RequestedRegion": "eu-west-2"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entra_oidc": {
+      "status": "unverified",
+      "error_category": "NoSuchEntityException",
+      "aws_error_code": "NoSuchEntity",
+      "http_status": 404
+    },
+    "profile": {
+      "status": "read",
+      "profile_arn": "arn:aws:bedrock:eu-west-2:989524731482:inference-profile/eu.anthropic.claude-sonnet-4-6",
+      "profile_status": "ACTIVE",
+      "destinations": [
+        "arn:aws:bedrock:eu-north-1::foundation-model/anthropic.claude-sonnet-4-6",
+        "arn:aws:bedrock:eu-west-3::foundation-model/anthropic.claude-sonnet-4-6",
+        "arn:aws:bedrock:eu-south-1::foundation-model/anthropic.claude-sonnet-4-6",
+        "arn:aws:bedrock:eu-west-2::foundation-model/anthropic.claude-sonnet-4-6",
+        "arn:aws:bedrock:eu-south-2::foundation-model/anthropic.claude-sonnet-4-6",
+        "arn:aws:bedrock:eu-west-1::foundation-model/anthropic.claude-sonnet-4-6",
+        "arn:aws:bedrock:eu-central-1::foundation-model/anthropic.claude-sonnet-4-6"
+      ]
+    },
+    "eu-central-1:availability": {
+      "status": "read",
+      "values": {
+        "authorizationStatus": "AUTHORIZED",
+        "entitlementAvailability": "AVAILABLE",
+        "regionAvailability": "AVAILABLE"
+      },
+      "agreement_status": "NOT_AVAILABLE"
+    },
+    "eu-central-1:retention": {
+      "status": "unverified",
+      "error_category": "AccessDeniedException",
+      "aws_error_code": "AccessDeniedException",
+      "http_status": 403
+    },
+    "eu-central-1:logging": {
+      "status": "unverified",
+      "error_category": "AccessDeniedException",
+      "aws_error_code": "AccessDeniedException",
+      "http_status": 403
+    },
+    "eu-north-1:availability": {
+      "status": "read",
+      "values": {
+        "authorizationStatus": "AUTHORIZED",
+        "entitlementAvailability": "AVAILABLE",
+        "regionAvailability": "AVAILABLE"
+      },
+      "agreement_status": "NOT_AVAILABLE"
+    },
+    "eu-north-1:retention": {
+      "status": "read",
+      "mode": "inherit",
+      "meets_requirement": false
+    },
+    "eu-north-1:logging": {
+      "status": "read",
+      "configured": false,
+      "meets_requirement": true
+    },
+    "eu-south-1:availability": {
+      "status": "unverified",
+      "error_category": "ClientError",
+      "aws_error_code": "UnrecognizedClientException",
+      "http_status": 403
+    },
+    "eu-south-1:retention": {
+      "status": "unverified",
+      "error_category": "ClientError",
+      "aws_error_code": "UnrecognizedClientException",
+      "http_status": 403
+    },
+    "eu-south-1:logging": {
+      "status": "unverified",
+      "error_category": "ClientError",
+      "aws_error_code": "UnrecognizedClientException",
+      "http_status": 403
+    },
+    "eu-south-2:availability": {
+      "status": "unverified",
+      "error_category": "ClientError",
+      "aws_error_code": "UnrecognizedClientException",
+      "http_status": 403
+    },
+    "eu-south-2:retention": {
+      "status": "unverified",
+      "error_category": "ClientError",
+      "aws_error_code": "UnrecognizedClientException",
+      "http_status": 403
+    },
+    "eu-south-2:logging": {
+      "status": "unverified",
+      "error_category": "ClientError",
+      "aws_error_code": "UnrecognizedClientException",
+      "http_status": 403
+    },
+    "eu-west-1:availability": {
+      "status": "read",
+      "values": {
+        "authorizationStatus": "AUTHORIZED",
+        "entitlementAvailability": "AVAILABLE",
+        "regionAvailability": "AVAILABLE"
+      },
+      "agreement_status": "NOT_AVAILABLE"
+    },
+    "eu-west-1:retention": {
+      "status": "unverified",
+      "error_category": "AccessDeniedException",
+      "aws_error_code": "AccessDeniedException",
+      "http_status": 403
+    },
+    "eu-west-1:logging": {
+      "status": "unverified",
+      "error_category": "AccessDeniedException",
+      "aws_error_code": "AccessDeniedException",
+      "http_status": 403
+    },
+    "eu-west-2:availability": {
+      "status": "read",
+      "values": {
+        "authorizationStatus": "AUTHORIZED",
+        "entitlementAvailability": "AVAILABLE",
+        "regionAvailability": "AVAILABLE"
+      },
+      "agreement_status": "NOT_AVAILABLE"
+    },
+    "eu-west-2:retention": {
+      "status": "unverified",
+      "error_category": "AccessDeniedException",
+      "aws_error_code": "AccessDeniedException",
+      "http_status": 403
+    },
+    "eu-west-2:logging": {
+      "status": "unverified",
+      "error_category": "AccessDeniedException",
+      "aws_error_code": "AccessDeniedException",
+      "http_status": 403
+    },
+    "eu-west-3:availability": {
+      "status": "read",
+      "values": {
+        "authorizationStatus": "AUTHORIZED",
+        "entitlementAvailability": "AVAILABLE",
+        "regionAvailability": "AVAILABLE"
+      },
+      "agreement_status": "NOT_AVAILABLE"
+    },
+    "eu-west-3:retention": {
+      "status": "unverified",
+      "error_category": "AccessDeniedException",
+      "aws_error_code": "AccessDeniedException",
+      "http_status": 403
+    },
+    "eu-west-3:logging": {
+      "status": "unverified",
+      "error_category": "AccessDeniedException",
+      "aws_error_code": "AccessDeniedException",
+      "http_status": 403
+    }
+  },
+  "limitations": [
+    "Does not prove Azure workload federation or effective runtime permissions.",
+    "Does not approve routing, supplier terms, or model quality."
+  ],
+  "account": "989524731482",
+  "status": "metadata_collected_review_required"
+}

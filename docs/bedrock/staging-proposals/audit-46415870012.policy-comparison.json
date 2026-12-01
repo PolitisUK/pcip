@@ -1,0 +1,10 @@
+{
+  "permissions_match_ignoring_Sid_and_order": true,
+  "trust_match": true,
+  "boundary": null,
+  "checks": 30,
+  "read": 13,
+  "unverified": 17,
+  "inference_calls": 0,
+  "configuration_changes": 0
+}

@@ -1,0 +1,60 @@
+{
+  "publicationDate": "2026-11-23T09:58:41Z",
+  "sha256": "b23feb2fc9a44e4366d4e9ed128e9d06a58f5e826b996e55af2129bf6d4a6658",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/eu-west-2/index.json",
+  "prices": [
+    {
+      "sku": "CH7Y686BV8D7WX7K",
+      "attributes": {
+        "location": "Europe (London)",
+        "locationType": "AWS Region",
+        "usagetype": "EUW2-MP:EUW2_OutputTokenCount-Units",
+        "operation": "",
+        "feature": "On-demand Inference",
+        "inferenceType": "Output tokens",
+        "model": "Claude Sonnet 4.6",
+        "provider": "Anthropic",
+        "regionCode": "eu-west-2",
+        "servicename": "Claude Sonnet 4.6 (Amazon Bedrock Edition)"
+      },
+      "dimension": {
+        "rateCode": "CH7Y686BV8D7WX7K.4799GE89SK.6YS6EN2CT7",
+        "description": "AWS Marketplace software usage|eu-west-2|Million Response Tokens Regional CRIS",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "1M tokens",
+        "pricePerUnit": {
+          "USD": "16.5000000000"
+        },
+        "appliesTo": []
+      }
+    },
+    {
+      "sku": "ZMG85E5S2RJPKJCH",
+      "attributes": {
+        "location": "Europe (London)",
+        "locationType": "AWS Region",
+        "usagetype": "EUW2-MP:EUW2_InputTokenCount-Units",
+        "operation": "",
+        "feature": "On-demand Inference",
+        "inferenceType": "Input tokens",
+        "model": "Claude Sonnet 4.6",
+        "provider": "Anthropic",
+        "regionCode": "eu-west-2",
+        "servicename": "Claude Sonnet 4.6 (Amazon Bedrock Edition)"
+      },
+      "dimension": {
+        "rateCode": "ZMG85E5S2RJPKJCH.4799GE89SK.6YS6EN2CT7",
+        "description": "AWS Marketplace software usage|eu-west-2|Million Input Tokens Regional CRIS",
+        "beginRange": "0",
+        "endRange": "Inf",
+        "unit": "1M tokens",
+        "pricePerUnit": {
+          "USD": "3.3000000000"
+        },
+        "appliesTo": []
+      }
+    }
+  ],
+  "retrieved_on": "2026-11-30"
+}
