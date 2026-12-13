@@ -1,0 +1,114 @@
+{
+  "source": "User-supplied complete current policy Content, 13 December 2026; no live AWS read",
+  "policy_id": "p-232d8zg2",
+  "generator_unchanged": true,
+  "original_canonical_sha256": "da02992ddb64d632abce5de16d48c43e12e00b1e65dad0063fb1a9bf2603a8ad",
+  "candidate_canonical_sha256": "cf87c0b7d4ab5ffaffc90d28e29a01d1e13d04fe4e9e53b6ec956719e5501933",
+  "original_compact_characters": 5586,
+  "candidate_compact_characters": 7315,
+  "scp_limit_characters": 10240,
+  "candidate_pretty_characters": 10435,
+  "original_statement_count": 3,
+  "candidate_statement_count": 6,
+  "us_east_unchanged": true,
+  "us_west_unchanged": true,
+  "candidate_contains_only_deny_statements": true,
+  "actual_matrix_cases": 1680,
+  "changed_cases": [
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-central-1",
+      "action": "bedrock:GetAccountDataRetention",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-central-1",
+      "action": "bedrock:GetModelInvocationLoggingConfiguration",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-south-1",
+      "action": "bedrock:GetAccountDataRetention",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-south-1",
+      "action": "bedrock:GetModelInvocationLoggingConfiguration",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-south-2",
+      "action": "bedrock:GetAccountDataRetention",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-south-2",
+      "action": "bedrock:GetModelInvocationLoggingConfiguration",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-west-1",
+      "action": "bedrock:GetAccountDataRetention",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-west-1",
+      "action": "bedrock:GetModelInvocationLoggingConfiguration",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-west-2",
+      "action": "bedrock:GetAccountDataRetention",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-west-2",
+      "action": "bedrock:GetModelInvocationLoggingConfiguration",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-west-2",
+      "action": "ec2:DescribeRegions",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-west-3",
+      "action": "bedrock:GetAccountDataRetention",
+      "before_denied": true,
+      "after_denied": false
+    },
+    {
+      "principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly",
+      "region": "eu-west-3",
+      "action": "bedrock:GetModelInvocationLoggingConfiguration",
+      "before_denied": true,
+      "after_denied": false
+    }
+  ],
+  "nonmetadata_decision_changes": 0,
+  "scope": "Offline SCP decision comparison only; not live effective AWS permissions",
+  "aws_changes": 0,
+  "model_calls": 0
+}

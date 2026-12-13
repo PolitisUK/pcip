@@ -1,0 +1,10 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_APPLIED",
+  "policy_id": "p-232d8zg2",
+  "organization_id": "o-ug9js5h5yt",
+  "root_id": "r-ao9z",
+  "baseline_canonical_sha256": "da02992ddb64d632abce5de16d48c43e12e00b1e65dad0063fb1a9bf2603a8ad",
+  "candidate_canonical_sha256": "cf87c0b7d4ab5ffaffc90d28e29a01d1e13d04fe4e9e53b6ec956719e5501933",
+  "compact_characters": 7315,
+  "audit_principal": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly"
+}

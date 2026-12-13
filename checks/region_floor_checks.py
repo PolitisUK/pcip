@@ -1,16 +1,21 @@
-"""Synthetic decision-matrix tests; never calls AWS or assumes live policy content."""
+"""Offline decision matrices for synthetic and user-supplied policy; no AWS calls."""
 
 import copy
 import fnmatch
 import itertools
 import json
+from pathlib import Path
 import subprocess
 import sys
 
 import pytest
 
-from scripts.prepare_region_floor import (AUDIT_ARN, EC2, PRIVACY, REGIONS, SCP_LIMIT,
+from scripts.prepare_region_floor import (AUDIT_ARN, EC2, NEW_SIDS, PRIVACY, REGIONS, SCP_LIMIT,
                                           baseline_hash, load_policy, prepare)
+
+SUPPLIED = Path("docs/bedrock/staging-proposals/region-floor-original-2026-12-13.json")
+REVIEW = SUPPLIED.parent / "region-floor-review-2026-12-13"
+SUPPLIED_HASH = "da02992ddb64d632abce5de16d48c43e12e00b1e65dad0063fb1a9bf2603a8ad"
 
 
 def baseline():
@@ -43,7 +48,7 @@ def denied(policy, action, principal, region):
                 member = actual in values
                 if operator in {"StringNotEquals", "ArnNotEquals"}:
                     member = not member
-                elif operator != "ArnEquals":
+                elif operator not in {"ArnEquals", "StringEquals"}:
                     raise AssertionError("Unexpected test-evaluator operator")
                 applies = applies and member
         if applies:
@@ -51,8 +56,9 @@ def denied(policy, action, principal, region):
     return False
 
 
-def test_only_intended_principal_action_region_denials_are_removed():
-    original = baseline()
+@pytest.mark.parametrize("source", ["synthetic", "supplied"])
+def test_only_intended_principal_action_region_denials_are_removed(source):
+    original = baseline() if source == "synthetic" else load_policy(SUPPLIED)
     snapshot = copy.deepcopy(original)
     candidate = prepare(original, baseline_hash(original))
     principals = [AUDIT_ARN, AUDIT_ARN.replace("989524731482", "111111111111"),
@@ -63,7 +69,9 @@ def test_only_intended_principal_action_region_denials_are_removed():
     actions = PRIVACY + EC2 + ["bedrock:InvokeModel", "bedrock:CountTokens", "bedrock:PutAccountDataRetention",
         "bedrock:DeleteModelInvocationLoggingConfiguration", "bedrock:GetFoundationModelAvailability",
         "bedrock:GetInferenceProfile", "iam:PutRolePolicy", "ec2:DescribeInstances", "account:EnableRegion",
-        "s3:DeleteBucket", "s3:PutObject"]
+        "s3:DeleteBucket", "s3:PutObject", "bedrock:InvokeModelWithResponseStream",
+        "bedrock-mantle:CreateInference", "aws-marketplace:Subscribe", "ec2:RunInstances",
+        "bedrock:GetAccountDataRetentionOther", "ec2:DescribeRegionsOther"]
     for principal, region, action in itertools.product(principals, regions, actions):
         before = denied(original, action, principal, region)
         intended = principal == AUDIT_ARN and ((action in PRIVACY and region in REGIONS)
@@ -71,8 +79,24 @@ def test_only_intended_principal_action_region_denials_are_removed():
         assert denied(candidate, action, principal, region) == (before and not intended), (
             principal, region, action)
     assert original == snapshot
-    assert candidate["Statement"][0] == original["Statement"][0]
-    assert candidate["Statement"][-1] == original["Statement"][-1]
+    unrelated = [s for s in original["Statement"] if s.get("Sid") != "RegionFloor"]
+    assert [s for s in candidate["Statement"]
+            if s.get("Sid") not in {"RegionFloor", *NEW_SIDS}] == unrelated
+
+
+def test_complete_saved_candidate_reproduces_supplied_baseline_and_preserves_us_statements():
+    original = load_policy(SUPPLIED)
+    assert baseline_hash(original) == SUPPLIED_HASH
+    assert [s["Sid"] for s in original["Statement"]] == [
+        "UsEast1Partitional", "UsWest2Partitional", "RegionFloor"]
+    assert [len(s["NotAction"]) for s in original["Statement"]] == [161, 35, 14]
+    candidate = prepare(original, SUPPLIED_HASH)
+    assert load_policy(REVIEW / "candidate.json") == candidate
+    assert load_policy(REVIEW / "candidate.compact.json") == candidate
+    assert load_policy(REVIEW / "original.json") == original
+    assert candidate["Statement"][:2] == original["Statement"][:2]
+    assert len((REVIEW / "candidate.compact.json").read_text()) <= SCP_LIMIT
+    assert all(s["Effect"] == "Deny" for s in candidate["Statement"])
 
 
 @pytest.mark.parametrize("mutation", [

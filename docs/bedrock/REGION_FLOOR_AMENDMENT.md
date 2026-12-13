@@ -1,5 +1,7 @@
 # RegionFloor amendment — exact scope for approval
 
+**13 December update: the full user-supplied Content is now preserved, transformed and tested; [the complete replacement, comparison and rollback instructions](REGION_FLOOR_RELEASE_2026-12-13.md) supersede the former missing-baseline status below. No AWS change or audit has been performed.**
+
 1 December 2026. **Prepared, not applied.** Target policy `p-232d8zg2`, AdvancedModeRegionRestrictionSecurityControlPolicy, organization `o-ug9js5h5yt`, root `r-ao9z`. The attachment and missing exemptions were confirmed by Thomas's manual inspection. This proposal changes no IAM policy, trust, attachment, region opt-in, model agreement or AI setting.
 
 ## Proposed exception
