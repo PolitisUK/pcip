@@ -1,0 +1,61 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyNonMetadata",
+      "Effect": "Deny",
+      "NotAction": [
+        "sts:GetCallerIdentity",
+        "bedrock:GetInferenceProfile",
+        "bedrock:GetAccountDataRetention",
+        "bedrock:GetModelInvocationLoggingConfiguration",
+        "bedrock:GetFoundationModelAvailability"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "VerifyOwnAccount",
+      "Effect": "Allow",
+      "Action": [
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadExactProfile",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:GetInferenceProfile"
+      ],
+      "Resource": "arn:aws:bedrock:eu-west-2:989524731482:inference-profile/eu.anthropic.claude-sonnet-4-6",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "eu-west-2"
+        }
+      }
+    },
+    {
+      "Sid": "ReadRegionalPrivacyAndAvailability",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:GetAccountDataRetention",
+        "bedrock:GetModelInvocationLoggingConfiguration",
+        "bedrock:GetFoundationModelAvailability"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": [
+            "eu-central-1",
+            "eu-north-1",
+            "eu-south-1",
+            "eu-south-2",
+            "eu-west-1",
+            "eu-west-2",
+            "eu-west-3"
+          ]
+        }
+      }
+    }
+  ]
+}

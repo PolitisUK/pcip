@@ -1,0 +1,6 @@
+{
+  "issuer": "https://sts.windows.net/dcfddcfb-bdb4-473d-b8bc-30527ff788fc/",
+  "jwks_uri": "https://login.windows.net/common/discovery/keys",
+  "token_endpoint": "https://login.windows.net/dcfddcfb-bdb4-473d-b8bc-30527ff788fc/oauth2/token",
+  "retrieved_on": "2026-11-30"
+}

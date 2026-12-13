@@ -1,0 +1,19 @@
+{
+  "displayName": "Citizen Centric Bedrock staging federation audience",
+  "signInAudience": "AzureADMyOrg",
+  "api": {
+    "requestedAccessTokenVersion": 1
+  },
+  "appRoles": [
+    {
+      "allowedMemberTypes": [
+        "Application"
+      ],
+      "description": "Allow the existing Citizen Centric staging managed identity to obtain federation audience tokens.",
+      "displayName": "BedrockStagingFederation",
+      "id": "6dbd08f9-17fd-4f8c-9668-026d8ef312c6",
+      "isEnabled": true,
+      "value": "Bedrock.Staging.Federate"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+--- original.json
++++ candidate.json
+@@ -249,8 +249,98 @@
+             "us-east-1",
+             "us-west-2"
+           ]
++        },
++        "ArnNotEquals": {
++          "aws:PrincipalArn": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly"
+         }
+       }
++    },
++    {
++      "Sid": "RegionFloorAuditOtherActions",
++      "Effect": "Deny",
++      "NotAction": [
++        "bedrock-mantle:CallWithBearerToken",
++        "bedrock-mantle:CreateInference",
++        "bedrock-mantle:GetInference",
++        "bedrock-mantle:GetModel",
++        "bedrock-mantle:ListModels",
++        "bedrock:ApplyGuardrail",
++        "bedrock:CountTokens",
++        "bedrock:GetFoundationModel",
++        "bedrock:GetFoundationModelAvailability",
++        "bedrock:GetInferenceProfile",
++        "bedrock:InvokeModel",
++        "bedrock:InvokeModelWithResponseStream",
++        "bedrock:ListFoundationModels",
++        "bedrock:ListInferenceProfiles",
++        "bedrock:GetAccountDataRetention",
++        "bedrock:GetModelInvocationLoggingConfiguration",
++        "ec2:DescribeRegions"
++      ],
++      "Resource": "*",
++      "Condition": {
++        "StringNotEquals": {
++          "aws:RequestedRegion": [
++            "eu-north-1",
++            "unspecified",
++            "us-east-1",
++            "us-west-2"
++          ]
++        },
++        "ArnEquals": {
++          "aws:PrincipalArn": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly"
++        }
++      }
++    },
++    {
++      "Sid": "RegionFloorAuditPrivacyRegions",
++      "Effect": "Deny",
++      "Resource": "*",
++      "Condition": {
++        "StringNotEquals": {
++          "aws:RequestedRegion": [
++            "eu-north-1",
++            "unspecified",
++            "us-east-1",
++            "us-west-2",
++            "eu-central-1",
++            "eu-south-1",
++            "eu-south-2",
++            "eu-west-1",
++            "eu-west-2",
++            "eu-west-3"
++          ]
++        },
++        "ArnEquals": {
++          "aws:PrincipalArn": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly"
++        }
++      },
++      "Action": [
++        "bedrock:GetAccountDataRetention",
++        "bedrock:GetModelInvocationLoggingConfiguration"
++      ]
++    },
++    {
++      "Sid": "RegionFloorAuditEc2Regions",
++      "Effect": "Deny",
++      "Resource": "*",
++      "Condition": {
++        "StringNotEquals": {
++          "aws:RequestedRegion": [
++            "eu-north-1",
++            "unspecified",
++            "us-east-1",
++            "us-west-2",
++            "eu-west-2"
++          ]
++        },
++        "ArnEquals": {
++          "aws:PrincipalArn": "arn:aws:iam::989524731482:role/CitizenCentricGitHubBedrockAuditReadOnly"
++        }
++      },
++      "Action": [
++        "ec2:DescribeRegions"
++      ]
+     }
+   ]
+ }
