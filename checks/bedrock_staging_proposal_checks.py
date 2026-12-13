@@ -82,3 +82,18 @@ def test_privacy_operator_has_only_exact_zero_retention_and_logging_disable_writ
     assert writes == {"bedrock:PutAccountDataRetention", "bedrock:DeleteModelInvocationLoggingConfiguration"}
     retention = next(s for s in policy["Statement"] if "bedrock:PutAccountDataRetention" in s["Action"])
     assert retention["Condition"]["StringEquals"]["bedrock:DataRetentionMode"] == "none"
+
+
+def test_revised_privacy_grant_has_one_london_none_write_and_no_logging_deletion():
+    policy = proposal("privacy-london-only.FUTURE-APPROVAL.json")
+    actions = {a for s in policy["Statement"] for a in s["Action"]}
+    assert actions == {"sts:GetCallerIdentity", "bedrock:GetAccountDataRetention",
+                       "bedrock:GetModelInvocationLoggingConfiguration",
+                       "bedrock:PutAccountDataRetention"}
+    for statement in policy["Statement"]:
+        assert statement["Effect"] == "Allow"
+        if statement["Action"] != ["sts:GetCallerIdentity"]:
+            condition = statement["Condition"]["StringEquals"]
+            assert condition["aws:RequestedRegion"] == "eu-west-2"
+            if "bedrock:PutAccountDataRetention" in statement["Action"]:
+                assert condition["bedrock:DataRetentionMode"] == "none"

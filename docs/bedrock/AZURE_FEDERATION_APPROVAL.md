@@ -2,6 +2,8 @@
 
 Updated 1 December 2026. Prepared after protected AWS audit 46415870012. **Proposal only: no Entra/Azure/AWS setting, token acquisition, runtime command or infrastructure change was executed.** This document supplements [STAGING_PREPARATION.md](STAGING_PREPARATION.md). PR #189 stays draft and PR #182 stays unmerged.
 
+13 December continuation: reuse this exact design through [the next-stage package and offline-tested standalone claims probe](NEXT_STAGE_APPROVAL_2026-12-13.md). The single post-SCP audit verified GitHub authentication but still found the exact proposed AWS runtime role/provider absent. No live Azure claim observation or Azure setting change has occurred. The standalone probe does not depend on deploying PR #182.
+
 ## Fixed identity and unresolved identifiers
 
 | Item | Value and evidence status |

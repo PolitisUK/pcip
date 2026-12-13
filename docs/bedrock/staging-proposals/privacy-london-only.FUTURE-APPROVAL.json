@@ -1,0 +1,33 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "VerifyOperatorAccount",
+      "Effect": "Allow",
+      "Action": ["sts:GetCallerIdentity"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadLondonPrivacyOnly",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:GetAccountDataRetention",
+        "bedrock:GetModelInvocationLoggingConfiguration"
+      ],
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:RequestedRegion": "eu-west-2"}}
+    },
+    {
+      "Sid": "SetLondonExplicitZeroRetentionOnly",
+      "Effect": "Allow",
+      "Action": ["bedrock:PutAccountDataRetention"],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "eu-west-2",
+          "bedrock:DataRetentionMode": "none"
+        }
+      }
+    }
+  ]
+}

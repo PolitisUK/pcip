@@ -1,6 +1,6 @@
 # Sonnet 4.6 access, privacy and fictional-text evaluation proposal
 
-Prepared 30 November 2026 for draft PR #189. This is a review package, not activation, contractual acceptance or spending authority. No cloud read was repeated and no infrastructure, model call, token-count request, agreement or setting was changed in this workstream. The account findings are those preserved in [audit 46415870012](AUDIT_OUTCOME_46415870012.md). Public documentation was checked separately today.
+Prepared 30 November 2026; updated 13 December after [audit 49156058918](AUDIT_OUTCOME_49156058918.md). This remains a review package, not contractual, cloud-change or spending authority. The [next-stage package](NEXT_STAGE_APPROVAL_2026-12-13.md) corrects the former seven-region privacy-write requirement using source-region cross-region controls. No integration safeguard was relaxed or cloud setting changed. Earlier commercial/legal sources below retain their original review dates and require confirmation against the actual offer before acceptance.
 
 ## What is established and what remains open
 
@@ -8,7 +8,7 @@ Prepared 30 November 2026 for draft PR #189. This is a review package, not activ
 | --- | --- |
 | Model and route | Exact model `anthropic.claude-sonnet-4-6`, London-source profile `eu.anthropic.claude-sonnet-4-6`, AWS account `989524731482`; all seven destinations remain in the audit evidence |
 | Agreement state | Five readable regions report `agreementAvailability=NOT_AVAILABLE`; Milan and Spain were unreadable. This does not identify the missing prerequisite |
-| Privacy evidence | Stockholm reports account retention `inherit` and invocation logging unconfigured; other regions' privacy reads remain unverified |
+| Privacy evidence | All five enabled regions report `inherit` and invocation logging unconfigured; Milan/Spain direct reads remain unverified and both regions are not opted in |
 | Price evidence | Public London catalogue captured today, publication 23 November 2026: USD 3.30/M input and USD 16.50/M output, standard Regional CRIS; [retained exact SKUs and digest](staging-proposals/london-pricing.evidence.json). Not an account-specific quote |
 | Current authority | Preparation only. No agreement submission, subscription, cloud privacy write, chargeable evaluation or new audit is authorised |
 
@@ -29,9 +29,9 @@ Proposed FTU description, subject to Thomas's review: “Politis Ltd proposes a 
 
 ## Retention and invocation logging: exact controls and shared-account impact
 
-AWS documents **no console UI for retention configuration**. The supported route is the Bedrock control-plane API/SDK. `none` is explicit zero retention; `inherit` delegates to a wider scope/default and does not satisfy this implementation's explicit-none gate. Settings are per-region; project overrides can take precedence. The current integration does not send a project identifier. See [retention controls](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html).
+The current retention guide notes no console UI at launch, while an older AWS security blog describes one. UI availability is unverified; use the supported Bedrock control-plane API/SDK rather than promise a particular screen. `none` is explicit zero retention; `inherit` delegates to a wider scope/default and does not satisfy this implementation's explicit-none gate. Settings are per-region; project overrides can take precedence. The current integration does not send a project identifier. See [retention controls](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html).
 
-For every source/destination region, the future payload is [PutAccountDataRetention](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_PutAccountDataRetention.html) with `{"mode":"none"}`, followed by `GetAccountDataRetention`; do not substitute a Mantle/API-key workflow for this runtime integration. The existing [one-time operator proposal](staging-proposals/privacy-operator.FUTURE-APPROVAL.json) is not the audit/runtime role. It remains unapplied and subject to approval.
+For this fixed London-source cross-region route, propose [PutAccountDataRetention](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_PutAccountDataRetention.html) with `{"mode":"none"}` in London and read-back there. The [revised source-only grant](staging-proposals/privacy-london-only.FUTURE-APPROVAL.json) supersedes the older [seven-region proposal](staging-proposals/privacy-operator.FUTURE-APPROVAL.json), which is retained for history only. No logging deletion is justified by the current source-region evidence. Actual operator identity, shared-workload impact and any applicable SCP write restriction need review before a write; the audit/runtime roles remain read-only. See the next-stage package for sources and the unchanged PR #182 gate dependency.
 
 Invocation logging is separately account/regional and can deliver request/response content to CloudWatch/S3. Inspect **Amazon Bedrock → Settings → Model invocation logging** in each region. The proposed target is disabled/no configuration, verified through `GetModelInvocationLoggingConfiguration`; the future approved operator can remove a configuration through `DeleteModelInvocationLoggingConfiguration`. Do not delete historical log objects automatically. See [logging scope and console instructions](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html).
 
@@ -43,7 +43,7 @@ Invocation logging is separately account/regional and can deliver request/respon
 
 **Do not describe these as staging-only settings.** Before approval, inventory other Bedrock users/projects and logging owners in the account; record an explicit “none found” only if verified. Capture existing configurations and account owners' approval. If shared workloads conflict, bring an isolation design back for review; a new project alone would not isolate account invocation logging, and changing the adapter to use projects is not approved here. No account-wide privacy write is authorised by the staging-only preparation request.
 
-The seven-region checklist is `eu-west-2`, `eu-west-1`, `eu-west-3`, `eu-central-1`, `eu-north-1`, `eu-south-1`, `eu-south-2`. Do not skip the two opt-in destinations because direct reads fail. Resolve denied metadata and clarify with AWS how regional settings apply to this exact cross-region route before any content.
+The seven-location processing review remains `eu-west-2`, `eu-west-1`, `eu-west-3`, `eu-central-1`, `eu-north-1`, `eu-south-1`, `eu-south-2`. London controls the proposed cross-region retention/logging scope; direct destination read failures remain explicitly unverified diagnostic findings. Do not enable Milan/Spain or change their regional settings just to satisfy the old gate. The source-scoped integration interpretation needs separate review, and all seven processing locations still need governance approval.
 
 ## Proposed capped first evaluation — not spend approval
 

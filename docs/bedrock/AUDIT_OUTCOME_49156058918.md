@@ -47,6 +47,10 @@ Milan and Spain remain disabled and their three direct regional reads each fail 
 
 `inherit` fails this implementation's explicit-`none` requirement. It does not by itself prove that content is retained or identify the model-specific effective retention policy. Unconfigured invocation logging establishes only the current regional Bedrock invocation-logging configuration, not the absence of historic logs, application telemetry or operational metadata. NOT_AVAILABLE agreements remain a separate model-access blocker despite the successful availability fields.
 
+## Later preparation note
+
+The [13 December next-stage review](NEXT_STAGE_APPROVAL_2026-12-13.md) subsequently identified AWS source-region retention/logging semantics. It proposes a smaller London-only configuration scope and review of PR #182's stricter gate. The execution/results above are unchanged historical evidence; the recommendations below predate that correction and must be read with the later package. No safeguard, setting or audit result was changed.
+
 ## Prioritised next actions — approval boundaries retained
 
 1. Reuse this evidence; do not rerun the audit or expand IAM permissions. The authorisation for one execution is consumed.

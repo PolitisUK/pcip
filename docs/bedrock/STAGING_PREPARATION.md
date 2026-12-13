@@ -2,7 +2,7 @@
 
 Updated 13 December 2026 after the owner-provided saved SCP read-back and the single authorised protected audit **49156058918**. See [the complete new outcome and preserved evidence](AUDIT_OUTCOME_49156058918.md). The audit authenticated and collected metadata but failed closed on remaining privacy, agreement and runtime-federation gates; it was not retried.
 
-**Current next step:** review the already-prepared Azure audience/assignment/claim-observation approval packages, and resolve model-specific privacy assurance for the two disabled destinations, explicit account retention and model agreements. The former regional read-denial blocker is resolved for the five enabled regions; no additional audit-role permissions are justified. **PR #189 remains draft; PR #182 remains unmerged.** No new cloud writes, audit execution, agreement acceptance, spending, deployment or AI activation is authorised by this plan.
+**Current next step:** review [the next-stage approval package](NEXT_STAGE_APPROVAL_2026-12-13.md), including the offline-tested Azure claims probe and proposed London-source privacy scope. The previous seven-region privacy-write requirement was too broad; the current unmerged integration gate remains unchanged pending review. Resolve model agreements and the seven-location processing/governance requirements. The former regional read-denial blocker is resolved for the five enabled regions; no additional audit-role permissions are justified. **PR #189 remains draft; PR #182 remains unmerged.** No new cloud writes, audit execution, agreement acceptance, spending, deployment or AI activation is authorised by this plan.
 
 ## New confirmed findings and proposed amendment
 
